@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ALTITUDE AI 5.1 — single-file research dashboard
+ALTITUDE AI 5.2 — single-file research dashboard
 Runs on Render with: python altitude_ai_5_single_file-2.py
 Uses public Binance daily candles; no API key is required for public market data.
 """
@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-APP_NAME = "ALTITUDE AI 5.1"
+APP_NAME = "ALTITUDE AI 5.2"
 PORT = int(os.environ.get("PORT", "10000"))
 ASSETS = ["BTC", "ETH", "BNB", "XRP", "SOL", "ADA",
           "DOGE", "TRX", "AVAX", "LINK", "DOT", "LTC"]
@@ -32,7 +32,7 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ALTITUDE AI 5.1</title>
+<title>ALTITUDE AI 5.2</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--line:#26364e;--muted:#91a2bb;--text:#edf4ff;--cyan:#55d6e8;--green:#42d392;--red:#ff7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#142b43 0,transparent 36%),var(--bg);color:var(--text);font:15px system-ui,Arial}
@@ -56,8 +56,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </style>
 </head>
 <body><main>
-<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 5.1</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
-<section class="hero"><h1>Read the market climate.</h1><p>A multi-factor research model combining altcoin breadth, trend structure, ETH/BTC relative strength and BTC direction. Run a historical simulation on a fixed liquid-asset basket.</p>
+<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 5.2</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
+<section class="hero"><h1>Read the market climate.</h1><p>An expanded market-regime and capital-rotation research model combining breadth, trend, momentum, RSI, MACD, ADX, ETH/BTC strength and Bitcoin leadership. Run a historical simulation on a fixed liquid-asset basket.</p>
 <div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">FETCH DATA & RUN BACKTEST</button></div>
 <div class="status" id="status">Ready. Run the backtest to download historical daily prices.</div></section>
 <div class="grid">
@@ -76,6 +76,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
   <canvas id="equityChart" height="260" style="display:block;width:100%;height:260px;margin-top:12px"></canvas>
   <div class="sub">Daily simulated portfolio value, starting at $1.00. This is historical research, not a forecast.</div>
 </div>
+<h2 class="section">Capital rotation leaderboard</h2>
+<div class="card"><div class="label">30-DAY RELATIVE STRENGTH — STRONGEST ASSETS FIRST</div><table><thead><tr><th>Rank</th><th>Asset</th><th>30D return</th><th>RSI (14)</th><th>Trend</th></tr></thead><tbody id="rotation"><tr><td colspan="5">Run backtest to rank assets.</td></tr></tbody></table></div>
 <h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
 <div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
 </main>
@@ -114,6 +116,7 @@ $('run').addEventListener('click',async()=>{
   $('summary').innerHTML='<tr><td>Benchmark return</td><td>'+pct(j.metrics.benchmark_return)+'</td></tr><tr><td>Market exposure</td><td>'+j.metrics.exposure.toFixed(1)+'%</td></tr><tr><td>Assets retrieved</td><td>'+j.assets.length+' / '+j.asset_count+'</td></tr><tr><td>Data window</td><td>'+j.start+' to '+j.end+'</td></tr>';
   $('factors').innerHTML=j.current.factors.map(f=>'<div style="margin:10px 0"><div>'+f.name+' <b style="float:right">'+f.score.toFixed(1)+'/100</b></div><div class="bar"><i style="width:'+f.score+'%"></i></div></div>').join('');
   $('assets').innerHTML=j.assets.map(a=>'<tr><td>'+a.symbol+'</td><td>$'+a.close.toLocaleString(undefined,{maximumFractionDigits:6})+'</td><td class="'+(a.change>=0?'positive':'negative')+'">'+pct(a.change)+'</td><td class="positive">OK</td></tr>').join('');
+  $('rotation').innerHTML=j.rotation.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td class="'+(a.return_30d>=0?'positive':'negative')+'">'+pct(a.return_30d)+'</td><td>'+a.rsi.toFixed(1)+'</td><td>'+a.trend+'</td></tr>').join('');
   drawEquityCurve(j.equity_curve);
   $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. Model is a research tool, not a prediction.';
  }catch(e){showError(e.message);}
@@ -123,7 +126,7 @@ checkHealth();setInterval(checkHealth,30000);
 
 
 def fetch_json(url, timeout=25):
-    request = Request(url, headers={"User-Agent": "ALTITUDE-AI/5.1"})
+    request = Request(url, headers={"User-Agent": "ALTITUDE-AI/5.2"})
     with urlopen(request, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
 
@@ -180,146 +183,194 @@ def history(symbol, start_ts, end_ts):
 def sma(values, index, period):
     if index + 1 < period:
         return None
-    window = values[index - period + 1:index + 1]
-    return sum(window) / period
+    return sum(values[index - period + 1:index + 1]) / period
 
 
 def clamp(value, low=0.0, high=100.0):
     return max(low, min(high, value))
 
 
+def rsi(values, index, period=14):
+    if index < period:
+        return 50.0
+    gains = losses = 0.0
+    for k in range(index-period+1, index+1):
+        change = values[k] - values[k-1]
+        gains += max(change, 0.0)
+        losses += max(-change, 0.0)
+    if losses == 0:
+        return 100.0 if gains else 50.0
+    rs = (gains / period) / (losses / period)
+    return 100.0 - 100.0 / (1.0 + rs)
+
+
+def ema_at(values, index, period):
+    if index + 1 < period:
+        return None
+    alpha = 2.0 / (period + 1.0)
+    value = sum(values[:period]) / period
+    for x in values[period:index+1]:
+        value = alpha * x + (1-alpha) * value
+    return value
+
+
+def macd_hist(values, index):
+    if index < 34:
+        return 0.0
+    macd = []
+    for k in range(index+1):
+        e12, e26 = ema_at(values, k, 12), ema_at(values, k, 26)
+        if e12 is not None and e26 is not None:
+            macd.append(e12-e26)
+    if len(macd) < 9:
+        return 0.0
+    signal = sum(macd[:9])/9
+    alpha = 2.0/10.0
+    for x in macd[9:]:
+        signal = alpha*x+(1-alpha)*signal
+    return macd[-1]-signal
+
+
+def macd_hist_series(values):
+    """Return MACD histogram for every index in linear time."""
+    out = [0.0] * len(values)
+    if len(values) < 35:
+        return out
+    alpha12, alpha26, alpha9 = 2.0/13.0, 2.0/27.0, 2.0/10.0
+    e12 = sum(values[:12]) / 12.0
+    e26 = sum(values[:26]) / 26.0
+    macd_values = []
+    for i in range(26, len(values)):
+        if i > 26:
+            e12 = alpha12*values[i] + (1-alpha12)*e12
+            e26 = alpha26*values[i] + (1-alpha26)*e26
+        macd_values.append(e12-e26)
+    if len(macd_values) < 9:
+        return out
+    signal = sum(macd_values[:9])/9.0
+    for j, mv in enumerate(macd_values):
+        if j >= 9:
+            signal = alpha9*mv + (1-alpha9)*signal
+        out[j+26] = mv-signal
+    return out
+
+
+def adx_proxy(values, index, period=14):
+    # Close-only directional-strength proxy; not full OHLC ADX.
+    if index < period:
+        return 0.0
+    moves = [abs(values[k]-values[k-1])/values[k-1] for k in range(index-period+1,index+1) if values[k-1] > 0]
+    if not moves:
+        return 0.0
+    mean_move = sum(moves)/len(moves)
+    direction = abs(values[index]/values[index-period]-1) if values[index-period] else 0.0
+    efficiency = direction / max(sum(moves), 1e-12)
+    return clamp(100.0 * efficiency * min(1.0, mean_move*100.0))
+
+
 def calculate_model(price_data, entry_score, exit_score, fee=0.001):
-    # Use common dates so every factor is evaluated on the same observations.
     common_dates = sorted(set.intersection(*(set(v.keys()) for v in price_data.values())))
     if len(common_dates) < 65:
         raise RuntimeError(f"Not enough overlapping daily history ({len(common_dates)} days); at least 65 are required.")
-
     series = {s: [price_data[s][d] for d in common_dates] for s in price_data}
-    alt_symbols = [s for s in series if s != "BTC"]
-    btc = series["BTC"]
-    eth = series.get("ETH")
+    alt_symbols = [s for s in series if s not in ("BTC", "ETH")]
+    btc, eth = series["BTC"], series.get("ETH")
     if not alt_symbols or eth is None:
         raise RuntimeError("BTC and ETH data are required for the model.")
 
     scores, components, basket_returns = [], [], []
     breadth_values = []
+    macd_cache = {sym: macd_hist_series(vals) for sym, vals in series.items()}
+    latest_rotation = []
     for i, day in enumerate(common_dates):
         if i == 0:
-            scores.append(50.0)
-            components.append({})
-            breadth_values.append(50.0)
-            basket_returns.append(0.0)
+            scores.append(50.0); components.append({}); breadth_values.append(50.0); basket_returns.append(0.0)
             continue
-
-        daily_alt_returns = [(series[s][i] / series[s][i-1] - 1) for s in alt_symbols
-                             if series[s][i-1] > 0]
-        breadth = 100 * sum(1 for x in daily_alt_returns if x > 0) / max(1, len(daily_alt_returns))
+        daily_alt_returns = [series[s][i]/series[s][i-1]-1 for s in alt_symbols if series[s][i-1] > 0]
+        breadth = 100*sum(x > 0 for x in daily_alt_returns)/max(1,len(daily_alt_returns))
         breadth_values.append(breadth)
-        basket_returns.append(sum(daily_alt_returns) / max(1, len(daily_alt_returns)))
+        basket_returns.append(sum(daily_alt_returns)/max(1,len(daily_alt_returns)))
 
-        # Trend score: proportion of altcoins above both 20d and 50d averages.
-        trend_hits = 0
-        for s in alt_symbols:
-            vals = series[s]
-            ma20, ma50 = sma(vals, i, 20), sma(vals, i, 50)
-            if ma20 is not None and ma50 is not None and vals[i] > ma20 and ma20 > ma50:
-                trend_hits += 1
-        trend_score = 100 * trend_hits / len(alt_symbols)
+        trend_hits = rsi_hits = macd_hits = adx_hits = 0
+        rotation_rows = []
+        for sym in alt_symbols:
+            vals = series[sym]
+            ma20, ma50 = sma(vals,i,20), sma(vals,i,50)
+            trend = bool(ma20 is not None and ma50 is not None and vals[i] > ma20 > ma50)
+            rv = rsi(vals,i)
+            mh = macd_cache[sym][i]
+            ax = adx_proxy(vals,i)
+            trend_hits += int(trend)
+            rsi_hits += int(rv > 50)
+            macd_hits += int(mh > 0)
+            adx_hits += int(ax > 20 and ma20 is not None and vals[i] > ma20)
+            lookback = min(30,i)
+            ret30 = vals[i]/vals[i-lookback]-1 if lookback and vals[i-lookback] else 0.0
+            rotation_rows.append({"symbol":sym,"return_30d":ret30,"rsi":rv,"trend":"Bullish" if trend else ("Above 20D" if ma20 and vals[i]>ma20 else "Weak")})
+        n = max(1,len(alt_symbols))
+        trend_score = 100*trend_hits/n
+        rsi_score = 100*rsi_hits/n
+        macd_score = 100*macd_hits/n
+        adx_score = 100*adx_hits/n
 
-        # ETH/BTC ratio momentum relative to its 20-day average.
-        ratio = [series["ETH"][k] / btc[k] for k in range(i + 1) if btc[k] > 0]
-        ethbtc_score = 50.0
-        if len(ratio) >= 20:
-            ratio_ma = sum(ratio[-20:]) / 20
-            ethbtc_score = 75.0 if ratio[-1] > ratio_ma else 25.0
+        ratio = eth[i]/btc[i] if btc[i] else 0
+        ratio_hist = [series["ETH"][k]/btc[k] for k in range(max(0,i-19),i+1) if btc[k] > 0]
+        ethbtc_score = 75.0 if ratio_hist and ratio > sum(ratio_hist)/len(ratio_hist) else 25.0
+        btc_ma20, btc_ma50 = sma(btc,i,20), sma(btc,i,50)
+        btc_score = 100.0 if btc_ma20 and btc_ma50 and btc[i] > btc_ma20 > btc_ma50 else (25.0 if btc_ma20 and btc_ma50 and btc[i] < btc_ma20 < btc_ma50 else 50.0)
+        persistence_window = breadth_values[max(1,i-6):i+1]
+        persistence = sum(persistence_window)/len(persistence_window)
+        # BTC leadership proxy compares BTC 30d performance with the alt basket; it is NOT market-cap dominance.
+        lb = min(30,i)
+        btc_ret = btc[i]/btc[i-lb]-1 if lb and btc[i-lb] else 0.0
+        alt_ret = sum(series[s][i]/series[s][i-lb]-1 for s in alt_symbols if lb and series[s][i-lb])/n if lb else 0.0
+        btc_leadership = 75.0 if btc_ret > alt_ret else 25.0
+        factors = {"breadth":breadth,"altcoin_trend":trend_score,"ethbtc":ethbtc_score,"bitcoin_trend":btc_score,
+                   "breadth_persistence":persistence,"rsi_momentum":rsi_score,"macd_momentum":macd_score,
+                   "adx_trend_strength":adx_score,"btc_leadership_proxy":btc_leadership}
+        score = (0.20*breadth + 0.18*trend_score + 0.12*ethbtc_score + 0.12*btc_score +
+                 0.08*persistence + 0.10*rsi_score + 0.08*macd_score + 0.07*adx_score + 0.05*btc_leadership)
+        scores.append(score); components.append(factors)
+        if i == len(common_dates)-1:
+            latest_rotation = sorted(rotation_rows,key=lambda x:x["return_30d"],reverse=True)
 
-        btc_ma20, btc_ma50 = sma(btc, i, 20), sma(btc, i, 50)
-        btc_score = 50.0
-        if btc_ma20 is not None and btc_ma50 is not None:
-            btc_score = 100.0 if btc[i] > btc_ma20 > btc_ma50 else (25.0 if btc[i] < btc_ma20 < btc_ma50 else 50.0)
-
-        persistence = sum(breadth_values[max(1, i-6):i+1]) / len(breadth_values[max(1, i-6):i+1])
-        factors = {
-            "breadth": breadth,
-            "altcoin_trend": trend_score,
-            "ethbtc": ethbtc_score,
-            "bitcoin_trend": btc_score,
-            "breadth_persistence": persistence,
-        }
-        score = (0.30 * breadth + 0.25 * trend_score + 0.20 * ethbtc_score +
-                 0.15 * btc_score + 0.10 * persistence)
-        scores.append(score)
-        components.append(factors)
-
-    # Long/flat simulation: signal uses yesterday's score; today's return follows.
-    equity, peak, max_dd = 1.0, 1.0, 0.0
-    benchmark = 1.0
-    equity_curve = [{"date": datetime.fromtimestamp(common_dates[0], timezone.utc).date().isoformat(),
-                     "strategy": 1.0, "benchmark": 1.0}]
-    in_market = False
-    entry_equity = None
-    trade_returns, exposure_days = [], 0
-    for i in range(1, len(common_dates)):
-        signal = scores[i-1]
+    equity=peak=benchmark=1.0; max_dd=0.0; in_market=False; entry_equity=None
+    trade_returns=[]; exposure_days=0
+    equity_curve=[{"date":datetime.fromtimestamp(common_dates[0],timezone.utc).date().isoformat(),"strategy":1.0,"benchmark":1.0}]
+    for i in range(1,len(common_dates)):
+        signal=scores[i-1]
         if not in_market and signal >= entry_score:
-            in_market = True
-            equity *= (1 - fee)
-            entry_equity = equity
+            in_market=True; equity *= (1-fee); entry_equity=equity
         elif in_market and signal < exit_score:
-            equity *= (1 - fee)
-            if entry_equity:
-                trade_returns.append(equity / entry_equity - 1)
-            in_market = False
-            entry_equity = None
-
+            equity *= (1-fee)
+            if entry_equity: trade_returns.append(equity/entry_equity-1)
+            in_market=False; entry_equity=None
         if in_market:
-            equity *= (1 + basket_returns[i])
-            exposure_days += 1
-        benchmark *= (1 + basket_returns[i])
-        peak = max(peak, equity)
-        max_dd = max(max_dd, (peak - equity) / peak if peak else 0)
-        equity_curve.append({
-            "date": datetime.fromtimestamp(common_dates[i], timezone.utc).date().isoformat(),
-            "strategy": round(equity, 6),
-            "benchmark": round(benchmark, 6),
-        })
+            equity *= 1+basket_returns[i]; exposure_days+=1
+        benchmark *= 1+basket_returns[i]
+        peak=max(peak,equity); max_dd=max(max_dd,(peak-equity)/peak if peak else 0)
+        equity_curve.append({"date":datetime.fromtimestamp(common_dates[i],timezone.utc).date().isoformat(),"strategy":round(equity,6),"benchmark":round(benchmark,6)})
+    if in_market and entry_equity: trade_returns.append(equity/entry_equity-1)
 
-    if in_market and entry_equity:
-        trade_returns.append(equity / entry_equity - 1)
-
-    latest_components = components[-1]
-    factor_labels = [
-        ("Altcoin breadth", latest_components.get("breadth", 50)),
-        ("Altcoin trend", latest_components.get("altcoin_trend", 50)),
-        ("ETH/BTC strength", latest_components.get("ethbtc", 50)),
-        ("Bitcoin trend", latest_components.get("bitcoin_trend", 50)),
-        ("Breadth persistence", latest_components.get("breadth_persistence", 50)),
-    ]
-    latest_score = scores[-1]
-    regime = "RISK-ON" if latest_score >= 65 else ("RISK-OFF" if latest_score < 45 else "NEUTRAL")
-    metrics = {
-        "strategy_return": equity - 1,
-        "benchmark_return": benchmark - 1,
-        "max_drawdown": max_dd,
-        "win_rate": 100 * sum(1 for x in trade_returns if x > 0) / len(trade_returns) if trade_returns else 0,
-        "trades": len(trade_returns),
-        "exposure": 100 * exposure_days / max(1, len(common_dates)-1),
-    }
-    current = {
-        "score": latest_score,
-        "regime": regime,
-        "factors": [{"name": n, "score": v} for n, v in factor_labels],
-    }
-    latest_assets = []
-    for symbol, vals in series.items():
-        change = vals[-1] / vals[-2] - 1 if len(vals) > 1 and vals[-2] else 0
-        latest_assets.append({"symbol": symbol, "close": vals[-1], "change": change})
-    return {
-        "current": current, "metrics": metrics, "assets": latest_assets,
-        "equity_curve": equity_curve,
-        "asset_count": len(ASSETS), "start": datetime.fromtimestamp(common_dates[0], timezone.utc).date().isoformat(),
-        "end": datetime.fromtimestamp(common_dates[-1], timezone.utc).date().isoformat(),
-    }
+    latest=components[-1]
+    labels=[("Altcoin breadth","breadth"),("Altcoin trend","altcoin_trend"),("ETH/BTC strength","ethbtc"),
+            ("Bitcoin trend","bitcoin_trend"),("Breadth persistence","breadth_persistence"),
+            ("RSI momentum","rsi_momentum"),("MACD momentum","macd_momentum"),
+            ("ADX trend strength (close-only proxy)","adx_trend_strength"),("BTC leadership proxy (not dominance)","btc_leadership_proxy")]
+    latest_score=scores[-1]
+    regime="STRONG RISK-ON" if latest_score>=75 else ("RISK-ON" if latest_score>=60 else ("RISK-OFF" if latest_score<40 else ("DEFENSIVE / MIXED" if latest_score<50 else "NEUTRAL")))
+    metrics={"strategy_return":equity-1,"benchmark_return":benchmark-1,"max_drawdown":max_dd,
+             "win_rate":100*sum(x>0 for x in trade_returns)/len(trade_returns) if trade_returns else 0,
+             "trades":len(trade_returns),"exposure":100*exposure_days/max(1,len(common_dates)-1)}
+    current={"score":latest_score,"regime":regime,"factors":[{"name":name,"score":latest.get(key,50)} for name,key in labels]}
+    latest_assets=[]
+    for symbol,vals in series.items():
+        change=vals[-1]/vals[-2]-1 if len(vals)>1 and vals[-2] else 0
+        latest_assets.append({"symbol":symbol,"close":vals[-1],"change":change})
+    return {"current":current,"metrics":metrics,"assets":latest_assets,"rotation":latest_rotation,
+            "equity_curve":equity_curve,"asset_count":len(ASSETS),
+            "start":datetime.fromtimestamp(common_dates[0],timezone.utc).date().isoformat(),
+            "end":datetime.fromtimestamp(common_dates[-1],timezone.utc).date().isoformat()}
 
 
 class Handler(BaseHTTPRequestHandler):
