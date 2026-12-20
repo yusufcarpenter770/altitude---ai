@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ALTITUDE AI 6.0 — predictive leadership research dashboard
+ALTITUDE AI 6.3 + WHALE WATCH — preserved leadership dashboard with separate whale module
 Runs on Render with: python altitude_ai_5_single_file-2.py
 Uses public Binance daily candles; no API key is required for public market data.
 """
@@ -58,6 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </head>
 <body><main>
 <div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 6.3</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
+<div class="controls" style="margin-top:12px"><a href="#legacy63" style="color:var(--cyan)">ALTITUDE 6.3</a><span class="sub">·</span><a href="#whalewatch" style="color:var(--cyan)">WHALE WATCH</a></div>
 <section class="hero"><h1>Read the market climate.</h1><p>Early accumulation research: volume confirmation, price compression, higher-low structure and improving BTC-adjusted strength. New signals are tested forward; the proven 5.3 execution engine stays isolated as the control.</p>
 <div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">FETCH DATA & RUN BACKTEST</button></div>
 <div class="status" id="status">Ready. Run the backtest to download historical daily prices.</div></section>
@@ -83,10 +84,27 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="card"><div class="label">LEADERSHIP SCORE — RELATIVE STRENGTH, ABSOLUTE RETURN, PERSISTENCE, MOMENTUM AND TREND</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Stage</th><th>Leadership</th><th>30D return</th><th>vs BTC</th><th>BTC dependency</th></tr></thead><tbody id="leaders"><tr><td colspan="7">Run backtest to identify leaders.</td></tr></tbody></table><div class="sub">BTC dependency is a rolling 60-day daily-return correlation, not proof of causation or actual capital flows.</div></div>
 <h2 class="section">Early-leader historical validation</h2><div class="card"><div class="label">NO-LOOKAHEAD TEST — LEADERS SELECTED USING PAST DATA, THEN MEASURED OVER THE FOLLOWING 30 DAYS</div><div id="leaderValidation" class="status">Run backtest to validate early leaders.</div></div>
 <h2 class="section">ALTITUDE 6.0 — predictive edge laboratory</h2><div class="card"><div class="label">MULTI-HORIZON FORWARD TESTS · SELECTED TOP-3 VS EQUAL-WEIGHT ALT BASKET VS SIMPLE 30D MOMENTUM BASELINE</div><div id="predictiveValidation" class="status">Run backtest to test whether leadership signals actually predict future relative performance.</div><div class="sub">Each signal uses only information available on that date. Forward windows overlap, so observations are not independent. No signal is promoted into the trading engine unless it consistently beats both baselines out of sample.</div></div>
-<h2 class="section">ALTITUDE 6.3 — accumulation confirmation radar</h2><div class="card"><div class="label">VOLUME CONFIRMATION · COMPRESSION · HIGHER LOWS · BTC-ADJUSTED STRENGTH</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Score</th><th>Volume ratio</th><th>Compression</th><th>Higher lows</th><th>Relative trend</th><th>Assessment</th></tr></thead><tbody id="accumulation"><tr><td colspan="8">Run backtest to calculate accumulation evidence.</td></tr></tbody></table><div class="sub">Volume ratio compares recent 20-day average quote-volume proxy with the preceding 20 days. Binance candle volume is base-asset volume, so this is a relative activity proxy, not verified dollar flow.</div><div class="status" id="accumValidation">Forward validation will appear after analysis.</div></div><h2 class="section">Multi-horizon leadership radar</h2><div class="card"><table><thead><tr><th>Rank</th><th>Asset</th><th>7D vs BTC</th><th>14D vs BTC</th><th>30D vs BTC</th><th>Acceleration</th><th>90D return</th><th>6.0 score</th></tr></thead><tbody id="radar"><tr><td colspan="8">Run backtest to calculate multi-horizon leadership.</td></tr></tbody></table><div class="sub">Acceleration compares recent 14-day relative performance with the preceding 14 days. A high score is a research ranking, not a forecast.</div></div>
+<h2 class="section" id="legacy63">ALTITUDE 6.3 — accumulation confirmation radar</h2><div class="card"><div class="label">VOLUME CONFIRMATION · COMPRESSION · HIGHER LOWS · BTC-ADJUSTED STRENGTH</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Score</th><th>Volume ratio</th><th>Compression</th><th>Higher lows</th><th>Relative trend</th><th>Assessment</th></tr></thead><tbody id="accumulation"><tr><td colspan="8">Run backtest to calculate accumulation evidence.</td></tr></tbody></table><div class="sub">Volume ratio compares recent 20-day average quote-volume proxy with the preceding 20 days. Binance candle volume is base-asset volume, so this is a relative activity proxy, not verified dollar flow.</div><div class="status" id="accumValidation">Forward validation will appear after analysis.</div></div><h2 class="section">Multi-horizon leadership radar</h2><div class="card"><table><thead><tr><th>Rank</th><th>Asset</th><th>7D vs BTC</th><th>14D vs BTC</th><th>30D vs BTC</th><th>Acceleration</th><th>90D return</th><th>6.0 score</th></tr></thead><tbody id="radar"><tr><td colspan="8">Run backtest to calculate multi-horizon leadership.</td></tr></tbody></table><div class="sub">Acceleration compares recent 14-day relative performance with the preceding 14 days. A high score is a research ranking, not a forecast.</div></div>
 <h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
 <div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
 </main>
+<section id="whalewatch">
+<h2 class="section">ALTITUDE WHALE WATCH — 24/48H EARLY ALERTS</h2>
+<div class="card">
+ <div class="label">A SEPARATE RESEARCH MODULE — ALTITUDE 6.3 ABOVE REMAINS UNCHANGED</div>
+ <p style="line-height:1.6;color:var(--muted);margin:10px 0">Goal: learn which identified wallets have repeatedly accumulated tokens before meaningful price expansion, then alert when those wallets accumulate again. This panel will never label a wallet predictive until its history has enough verified events.</p>
+ <div class="grid" style="margin-top:12px">
+  <div class="card"><div class="label">TRACKED WALLETS</div><div class="value" id="wwCount">—</div><div class="sub">Verified identities only</div></div>
+  <div class="card"><div class="label">QUALIFIED WALLETS</div><div class="value" id="wwQualified">—</div><div class="sub">Passed historical testing</div></div>
+  <div class="card"><div class="label">LIVE ALERTS</div><div class="value" id="wwAlerts">—</div><div class="sub">Confirmed accumulation events</div></div>
+  <div class="card"><div class="label">DATA STATUS</div><div class="value" id="wwStatus" style="font-size:18px">CHECKING</div><div class="sub" id="wwStatusNote">Checking provider configuration</div></div>
+ </div>
+ <h3 class="section" style="margin-top:18px">Recent whale signals</h3>
+ <div class="status" id="wwMessage">Checking whether an on-chain data provider and tracked-wallet history are configured…</div>
+ <table><thead><tr><th>Wallet</th><th>Network</th><th>Token</th><th>Activity</th><th>24h hit rate</th><th>48h hit rate</th><th>Reputation</th></tr></thead><tbody id="wwRows"><tr><td colspan="7">No verified whale records loaded.</td></tr></tbody></table>
+ <div class="sub" style="margin-top:12px">Important: a wallet transfer is not automatically a purchase. Exchange hot wallets, bridges, treasury movements and internal transfers must be excluded. No live or historical whale feed is claimed until a supported provider is connected and validated.</div>
+ <button id="wwRefresh" type="button" style="margin-top:14px">REFRESH WHALE WATCH</button>
+</div></section>
 <script>
 const $=id=>document.getElementById(id);
 async function checkHealth(){try{const r=await fetch('/api/health',{cache:'no-store'});const j=await r.json();$('health').textContent=j.status==='ok'?'BACKEND ONLINE':'BACKEND ISSUE';}catch(e){$('health').textContent='BACKEND OFFLINE';}}
@@ -137,7 +155,20 @@ $('run').addEventListener('click',async()=>{
   $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. ALTITUDE AI 6.3 accumulation scores are price/volume proxies, not actual exchange flows or predictions.';
  }catch(e){showError(e.message);}
 });
-checkHealth();setInterval(checkHealth,30000);
+
+async function refreshWhaleWatch(){
+ const btn=$('wwRefresh'); if(btn){btn.disabled=true;btn.textContent='CHECKING…';}
+ try{
+  const r=await fetch('/api/whales'); const j=await r.json(); if(!r.ok)throw new Error(j.error||'Whale service unavailable');
+  $('wwCount').textContent=j.tracked_wallets; $('wwQualified').textContent=j.qualified_wallets; $('wwAlerts').textContent=j.live_alerts;
+  $('wwStatus').textContent=j.status_label; $('wwStatusNote').textContent=j.status_note; $('wwMessage').textContent=j.message;
+  $('wwRows').innerHTML=(j.rows||[]).map(w=>'<tr><td>'+w.wallet+'</td><td>'+w.network+'</td><td>'+w.token+'</td><td>'+w.activity+'</td><td>'+w.hit24+'</td><td>'+w.hit48+'</td><td>'+w.reputation+'</td></tr>').join('')||'<tr><td colspan="7">'+(j.empty_reason||'No verified signals yet.')+'</td></tr>';
+ }catch(e){$('wwStatus').textContent='OFFLINE';$('wwStatusNote').textContent='Whale data unavailable';$('wwMessage').textContent=e.message;}
+ finally{if(btn){btn.disabled=false;btn.textContent='REFRESH WHALE WATCH';}}
+}
+$('wwRefresh').addEventListener('click',refreshWhaleWatch);
+
+checkHealth();setInterval(checkHealth,30000);refreshWhaleWatch();setInterval(refreshWhaleWatch,60000);
 </script></body></html>"""
 
 
@@ -860,8 +891,24 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
+        elif path == "/api/whales":
+            # Honest first-stage status: no wallet is called predictive without an event history.
+            # Provider adapters and a validated wallet-event store are required before live alerts.
+            configured = bool(os.environ.get("WHALE_DATA_PROVIDER"))
+            provider = os.environ.get("WHALE_DATA_PROVIDER", "not configured")
+            self.send_json(200, {
+                "module": "ALTITUDE WHALE WATCH",
+                "status_label": "SETUP NEEDED" if not configured else "PROVIDER SET",
+                "status_note": provider if configured else "No on-chain provider configured",
+                "tracked_wallets": 0,
+                "qualified_wallets": 0,
+                "live_alerts": 0,
+                "rows": [],
+                "message": ("Provider is named, but wallet discovery and historical validation must be completed before signals are enabled." if configured else "The Whale Watch interface is installed, but no on-chain data provider or verified wallet-history database is connected yet. No whale alerts are being fabricated."),
+                "empty_reason": "No verified wallet events. Connect a supported on-chain data provider and build the 12-month event history before ranking wallets."
+            })
         elif path == "/api/health":
-            self.send_json(200, {"service": APP_NAME + " backend", "status": "ok"})
+            self.send_json(200, {"service": APP_NAME + " backend", "status": "ok", "modules": ["ALTITUDE AI 6.3", "WHALE WATCH"]})
         else:
             self.send_json(404, {"error": "Not found"})
 
