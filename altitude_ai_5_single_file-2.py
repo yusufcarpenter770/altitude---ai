@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ALTITUDE AI 5.2 — single-file research dashboard
+ALTITUDE AI 5.3 — single-file research dashboard
 Runs on Render with: python altitude_ai_5_single_file-2.py
 Uses public Binance daily candles; no API key is required for public market data.
 """
@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-APP_NAME = "ALTITUDE AI 5.2"
+APP_NAME = "ALTITUDE AI 5.3"
 PORT = int(os.environ.get("PORT", "10000"))
 ASSETS = ["BTC", "ETH", "BNB", "XRP", "SOL", "ADA",
           "DOGE", "TRX", "AVAX", "LINK", "DOT", "LTC"]
@@ -32,7 +32,7 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ALTITUDE AI 5.2</title>
+<title>ALTITUDE AI 5.3</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--line:#26364e;--muted:#91a2bb;--text:#edf4ff;--cyan:#55d6e8;--green:#42d392;--red:#ff7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#142b43 0,transparent 36%),var(--bg);color:var(--text);font:15px system-ui,Arial}
@@ -56,8 +56,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </style>
 </head>
 <body><main>
-<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 5.2</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
-<section class="hero"><h1>Read the market climate.</h1><p>An expanded market-regime and capital-rotation research model combining breadth, trend, momentum, RSI, MACD, ADX, ETH/BTC strength and Bitcoin leadership. Run a historical simulation on a fixed liquid-asset basket.</p>
+<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 5.3</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
+<section class="hero"><h1>Read the market climate.</h1><p>Rotation intelligence: measures altcoin breadth versus BTC, relative-strength persistence, market regime and momentum confirmation. Compares the 5.1 baseline, 5.2 expanded model and 5.3 rotation-aware model on identical historical data.</p>
 <div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">FETCH DATA & RUN BACKTEST</button></div>
 <div class="status" id="status">Ready. Run the backtest to download historical daily prices.</div></section>
 <div class="grid">
@@ -76,7 +76,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
   <canvas id="equityChart" height="260" style="display:block;width:100%;height:260px;margin-top:12px"></canvas>
   <div class="sub">Daily simulated portfolio value, starting at $1.00. This is historical research, not a forecast.</div>
 </div>
-<h2 class="section">Capital rotation leaderboard</h2>
+<h2 class="section">Strategy comparison</h2><div class="card"><div class="label">SAME ASSETS, DATES, FEES AND ENTRY/EXIT THRESHOLDS</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Run backtest to compare models.</td></tr></tbody></table><div class="sub">5.1 baseline, 5.2 expanded factors and 5.3 rotation-aware confirmation.</div></div><h2 class="section">Capital rotation intelligence</h2><div class="card"><div id="rotationState" class="status">Awaiting data.</div></div><h2 class="section">Capital rotation leaderboard</h2>
 <div class="card"><div class="label">30-DAY RELATIVE STRENGTH — STRONGEST ASSETS FIRST</div><table><thead><tr><th>Rank</th><th>Asset</th><th>30D return</th><th>RSI (14)</th><th>Trend</th></tr></thead><tbody id="rotation"><tr><td colspan="5">Run backtest to rank assets.</td></tr></tbody></table></div>
 <h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
 <div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
@@ -116,6 +116,8 @@ $('run').addEventListener('click',async()=>{
   $('summary').innerHTML='<tr><td>Benchmark return</td><td>'+pct(j.metrics.benchmark_return)+'</td></tr><tr><td>Market exposure</td><td>'+j.metrics.exposure.toFixed(1)+'%</td></tr><tr><td>Assets retrieved</td><td>'+j.assets.length+' / '+j.asset_count+'</td></tr><tr><td>Data window</td><td>'+j.start+' to '+j.end+'</td></tr>';
   $('factors').innerHTML=j.current.factors.map(f=>'<div style="margin:10px 0"><div>'+f.name+' <b style="float:right">'+f.score.toFixed(1)+'/100</b></div><div class="bar"><i style="width:'+f.score+'%"></i></div></div>').join('');
   $('assets').innerHTML=j.assets.map(a=>'<tr><td>'+a.symbol+'</td><td>$'+a.close.toLocaleString(undefined,{maximumFractionDigits:6})+'</td><td class="'+(a.change>=0?'positive':'negative')+'">'+pct(a.change)+'</td><td class="positive">OK</td></tr>').join('');
+  $('comparison').innerHTML=j.comparison.map(m=>'<tr><td>'+m.name+'</td><td>'+pct(m.strategy_return)+'</td><td>'+pct(-m.max_drawdown)+'</td><td>'+m.win_rate.toFixed(1)+'%</td><td>'+m.trades+'</td></tr>').join('');
+  $('rotationState').textContent=j.rotation_state;
   $('rotation').innerHTML=j.rotation.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td class="'+(a.return_30d>=0?'positive':'negative')+'">'+pct(a.return_30d)+'</td><td>'+a.rsi.toFixed(1)+'</td><td>'+a.trend+'</td></tr>').join('');
   drawEquityCurve(j.equity_curve);
   $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. Model is a research tool, not a prediction.';
@@ -334,41 +336,74 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
         if i == len(common_dates)-1:
             latest_rotation = sorted(rotation_rows,key=lambda x:x["return_30d"],reverse=True)
 
-    equity=peak=benchmark=1.0; max_dd=0.0; in_market=False; entry_equity=None
-    trade_returns=[]; exposure_days=0
-    equity_curve=[{"date":datetime.fromtimestamp(common_dates[0],timezone.utc).date().isoformat(),"strategy":1.0,"benchmark":1.0}]
-    for i in range(1,len(common_dates)):
-        signal=scores[i-1]
-        if not in_market and signal >= entry_score:
-            in_market=True; equity *= (1-fee); entry_equity=equity
-        elif in_market and signal < exit_score:
-            equity *= (1-fee)
-            if entry_equity: trade_returns.append(equity/entry_equity-1)
-            in_market=False; entry_equity=None
-        if in_market:
-            equity *= 1+basket_returns[i]; exposure_days+=1
-        benchmark *= 1+basket_returns[i]
-        peak=max(peak,equity); max_dd=max(max_dd,(peak-equity)/peak if peak else 0)
-        equity_curve.append({"date":datetime.fromtimestamp(common_dates[i],timezone.utc).date().isoformat(),"strategy":round(equity,6),"benchmark":round(benchmark,6)})
-    if in_market and entry_equity: trade_returns.append(equity/entry_equity-1)
+    # 5.1 reference score reconstructed with the original factor weights.
+    scores51=[]
+    for i, f in enumerate(components):
+        if not f:
+            scores51.append(50.0); continue
+        scores51.append(0.30*f["breadth"]+0.25*f["altcoin_trend"]+0.20*f["ethbtc"]+0.15*f["bitcoin_trend"]+0.10*f["breadth_persistence"])
+
+    # Rotation-aware 5.3: blend core market health with relative-strength breadth,
+    # 7-day persistence and momentum confirmation. Penalize weak BTC trend.
+    scores53=[]; relative_breadth=[]; relative_persistence=[]
+    for i, f in enumerate(components):
+        if not f:
+            scores53.append(50.0); relative_breadth.append(50.0); relative_persistence.append(50.0); continue
+        lb=min(30,i)
+        if lb:
+            outperform=[]
+            for sym in alt_symbols:
+                av=series[sym]; outperform.append((av[i]/av[i-lb]-1) > (btc[i]/btc[i-lb]-1))
+            rb=100*sum(outperform)/max(1,len(outperform))
+        else: rb=50.0
+        relative_breadth.append(rb)
+        win=relative_breadth[max(1,i-6):i+1]
+        rp=sum(win)/len(win) if win else rb
+        relative_persistence.append(rp)
+        core=0.30*f["breadth"]+0.25*f["altcoin_trend"]+0.20*f["ethbtc"]+0.15*f["bitcoin_trend"]+0.10*f["breadth_persistence"]
+        momentum=(f["rsi_momentum"]+f["macd_momentum"])/2
+        score53=0.50*core+0.25*rb+0.15*rp+0.10*momentum
+        if f["bitcoin_trend"] <= 25: score53-=5
+        scores53.append(clamp(score53))
+
+    def simulate(model_scores):
+        eq=peak=bench=1.0; dd=0.0; active=False; entry_eq=None
+        trs=[]; exposure=0; curve=[{"date":datetime.fromtimestamp(common_dates[0],timezone.utc).date().isoformat(),"strategy":1.0,"benchmark":1.0}]
+        for k in range(1,len(common_dates)):
+            sig=model_scores[k-1]
+            if not active and sig>=entry_score:
+                active=True; eq*=1-fee; entry_eq=eq
+            elif active and sig<exit_score:
+                eq*=1-fee
+                if entry_eq: trs.append(eq/entry_eq-1)
+                active=False; entry_eq=None
+            if active: eq*=1+basket_returns[k]; exposure+=1
+            bench*=1+basket_returns[k]
+            peak=max(peak,eq); dd=max(dd,(peak-eq)/peak if peak else 0)
+            curve.append({"date":datetime.fromtimestamp(common_dates[k],timezone.utc).date().isoformat(),"strategy":round(eq,6),"benchmark":round(bench,6)})
+        if active and entry_eq: trs.append(eq/entry_eq-1)
+        return {"strategy_return":eq-1,"benchmark_return":bench-1,"max_drawdown":dd,"win_rate":100*sum(x>0 for x in trs)/len(trs) if trs else 0,"trades":len(trs),"exposure":100*exposure/max(1,len(common_dates)-1)},curve
+
+    m51,c51=simulate(scores51); m52,c52=simulate(scores); m53,c53=simulate(scores53)
+    metrics,equity_curve=m53,c53
+    comparison=[{"name":"ALTITUDE 5.1 baseline",**m51},{"name":"ALTITUDE 5.2 expanded",**m52},{"name":"ALTITUDE 5.3 rotation-aware",**m53}]
 
     latest=components[-1]
     labels=[("Altcoin breadth","breadth"),("Altcoin trend","altcoin_trend"),("ETH/BTC strength","ethbtc"),
             ("Bitcoin trend","bitcoin_trend"),("Breadth persistence","breadth_persistence"),
             ("RSI momentum","rsi_momentum"),("MACD momentum","macd_momentum"),
             ("ADX trend strength (close-only proxy)","adx_trend_strength"),("BTC leadership proxy (not dominance)","btc_leadership_proxy")]
-    latest_score=scores[-1]
+    latest_score=scores53[-1]
     regime="STRONG RISK-ON" if latest_score>=75 else ("RISK-ON" if latest_score>=60 else ("RISK-OFF" if latest_score<40 else ("DEFENSIVE / MIXED" if latest_score<50 else "NEUTRAL")))
-    metrics={"strategy_return":equity-1,"benchmark_return":benchmark-1,"max_drawdown":max_dd,
-             "win_rate":100*sum(x>0 for x in trade_returns)/len(trade_returns) if trade_returns else 0,
-             "trades":len(trade_returns),"exposure":100*exposure_days/max(1,len(common_dates)-1)}
     current={"score":latest_score,"regime":regime,"factors":[{"name":name,"score":latest.get(key,50)} for name,key in labels]}
     latest_assets=[]
     for symbol,vals in series.items():
         change=vals[-1]/vals[-2]-1 if len(vals)>1 and vals[-2] else 0
         latest_assets.append({"symbol":symbol,"close":vals[-1],"change":change})
-    return {"current":current,"metrics":metrics,"assets":latest_assets,"rotation":latest_rotation,
-            "equity_curve":equity_curve,"asset_count":len(ASSETS),
+    rb=relative_breadth[-1]; rp=relative_persistence[-1]
+    rotation_state=("ALTCOIN ROTATION CONFIRMED" if rb>=60 and rp>=55 else ("ROTATION WATCH — BUILDING" if rb>=50 and rp>=50 else ("BTC LEADERSHIP / ALT OUTFLOW" if rb<40 else "NO CLEAR ROTATION")))
+    return {"current":current,"metrics":metrics,"comparison":comparison,"rotation_state":rotation_state,
+            "assets":latest_assets,"rotation":latest_rotation,"equity_curve":equity_curve,"asset_count":len(ASSETS),
             "start":datetime.fromtimestamp(common_dates[0],timezone.utc).date().isoformat(),
             "end":datetime.fromtimestamp(common_dates[-1],timezone.utc).date().isoformat()}
 
