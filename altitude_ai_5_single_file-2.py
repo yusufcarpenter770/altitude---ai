@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ALTITUDE AI 5.9 — single-file research dashboard
+ALTITUDE AI 6.0 — predictive leadership research dashboard
 Runs on Render with: python altitude_ai_5_single_file-2.py
 Uses public Binance daily candles; no API key is required for public market data.
 """
@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-APP_NAME = "ALTITUDE AI 5.9"
+APP_NAME = "ALTITUDE AI 6.0"
 PORT = int(os.environ.get("PORT", "10000"))
 ASSETS = ["BTC", "ETH", "BNB", "XRP", "SOL", "ADA",
           "DOGE", "TRX", "AVAX", "LINK", "DOT", "LTC"]
@@ -32,7 +32,7 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ALTITUDE AI 5.9</title>
+<title>ALTITUDE AI 6.0</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--line:#26364e;--muted:#91a2bb;--text:#edf4ff;--cyan:#55d6e8;--green:#42d392;--red:#ff7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#142b43 0,transparent 36%),var(--bg);color:var(--text);font:15px system-ui,Arial}
@@ -56,13 +56,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </style>
 </head>
 <body><main>
-<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 5.9</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
-<section class="hero"><h1>Read the market climate.</h1><p>Rotation intelligence: tracks asset leadership progression, BTC dependency and forward-tested early leaders. The 5.3 execution engine remains the control until new evidence proves an improvement.</p>
+<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 6.0</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
+<section class="hero"><h1>Read the market climate.</h1><p>Predictive leadership laboratory: multi-horizon relative strength, acceleration, trend quality and BTC independence. Every new feature is tested forward against simple baselines; the proven 5.3 execution engine stays isolated as the control.</p>
 <div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">FETCH DATA & RUN BACKTEST</button></div>
 <div class="status" id="status">Ready. Run the backtest to download historical daily prices.</div></section>
 <div class="grid">
 <div class="card"><div class="label">CURRENT MARKET HEALTH</div><div class="value" id="score">—</div><div class="sub" id="regime">Awaiting data</div></div>
-<div class="card"><div class="label">STRATEGY RETURN</div><div class="value" id="ret">—</div><div class="sub">After estimated fees · 5.3 control execution retained in 5.8</div></div>
+<div class="card"><div class="label">STRATEGY RETURN</div><div class="value" id="ret">—</div><div class="sub">After estimated fees · 5.3 control execution retained</div></div>
 <div class="card"><div class="label">MAX DRAWDOWN</div><div class="value" id="dd">—</div><div class="sub">Strategy equity curve</div></div>
 <div class="card"><div class="label">WIN RATE</div><div class="value" id="win">—</div><div class="sub" id="trades">Completed trades: —</div></div>
 </div>
@@ -76,11 +76,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
   <canvas id="equityChart" height="260" style="display:block;width:100%;height:260px;margin-top:12px"></canvas>
   <div class="sub">Daily simulated portfolio value, starting at $1.00. This is historical research, not a forecast.</div>
 </div>
-<h2 class="section">Strategy comparison</h2><div class="card"><div class="label">SAME ASSETS, DATES, FEES AND ENTRY/EXIT THRESHOLDS</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Run backtest to compare models.</td></tr></tbody></table><div class="sub">5.1 baseline through 5.8 health-separated. 5.9 adds asset leadership intelligence while retaining 5.3 execution as the control.</div></div><h2 class="section">Out-of-sample validation</h2><div class="card"><div class="label">FINAL 25% OF HISTORY — CHRONOLOGICAL HOLDOUT</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="oos"><tr><td colspan="5">Run backtest to validate.</td></tr></tbody></table><div class="sub" id="oosNote">Fixed rules; historical holdout is not a forecast.</div><div class="sub" id="wfNote">Walk-forward checks will appear after analysis.</div></div><h2 class="section">Capital rotation intelligence</h2><div class="card"><div id="rotationState" class="status">Awaiting data.</div></div><h2 class="section">Capital rotation leaderboard</h2>
+<h2 class="section">Strategy comparison</h2><div class="card"><div class="label">SAME ASSETS, DATES, FEES AND ENTRY/EXIT THRESHOLDS</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Run backtest to compare models.</td></tr></tbody></table><div class="sub">Historical model comparison. 6.0 leadership research is diagnostic only; the 5.3 execution engine remains unchanged.</div></div><h2 class="section">Out-of-sample validation</h2><div class="card"><div class="label">FINAL 25% OF HISTORY — CHRONOLOGICAL HOLDOUT</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="oos"><tr><td colspan="5">Run backtest to validate.</td></tr></tbody></table><div class="sub" id="oosNote">Fixed rules; historical holdout is not a forecast.</div><div class="sub" id="wfNote">Walk-forward checks will appear after analysis.</div></div><h2 class="section">Capital rotation intelligence</h2><div class="card"><div id="rotationState" class="status">Awaiting data.</div></div><h2 class="section">Capital rotation leaderboard</h2>
 <div class="card"><div class="label">30-DAY ALTCOIN PERFORMANCE — 10 ALTCOINS (EXCLUDES BTC AND ETH)</div><table><thead><tr><th>Rank</th><th>Asset</th><th>30D return</th><th>vs BTC</th><th>RSI (14)</th><th>Trend</th></tr></thead><tbody id="rotation"><tr><td colspan="6">Run backtest to rank assets.</td></tr></tbody></table></div>
 <h2 class="section">ALTCOIN LEADERSHIP INTELLIGENCE</h2>
 <div class="card"><div class="label">LEADERSHIP SCORE — RELATIVE STRENGTH, ABSOLUTE RETURN, PERSISTENCE, MOMENTUM AND TREND</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Stage</th><th>Leadership</th><th>30D return</th><th>vs BTC</th><th>BTC dependency</th></tr></thead><tbody id="leaders"><tr><td colspan="7">Run backtest to identify leaders.</td></tr></tbody></table><div class="sub">BTC dependency is a rolling 60-day daily-return correlation, not proof of causation or actual capital flows.</div></div>
 <h2 class="section">Early-leader historical validation</h2><div class="card"><div class="label">NO-LOOKAHEAD TEST — LEADERS SELECTED USING PAST DATA, THEN MEASURED OVER THE FOLLOWING 30 DAYS</div><div id="leaderValidation" class="status">Run backtest to validate early leaders.</div></div>
+<h2 class="section">ALTITUDE 6.0 — predictive edge laboratory</h2><div class="card"><div class="label">MULTI-HORIZON FORWARD TESTS · SELECTED TOP-3 VS EQUAL-WEIGHT ALT BASKET VS SIMPLE 30D MOMENTUM BASELINE</div><div id="predictiveValidation" class="status">Run backtest to test whether leadership signals actually predict future relative performance.</div><div class="sub">Each signal uses only information available on that date. Forward windows overlap, so observations are not independent. No signal is promoted into the trading engine unless it consistently beats both baselines out of sample.</div></div>
+<h2 class="section">Multi-horizon leadership radar</h2><div class="card"><table><thead><tr><th>Rank</th><th>Asset</th><th>7D vs BTC</th><th>14D vs BTC</th><th>30D vs BTC</th><th>Acceleration</th><th>90D return</th><th>6.0 score</th></tr></thead><tbody id="radar"><tr><td colspan="8">Run backtest to calculate multi-horizon leadership.</td></tr></tbody></table><div class="sub">Acceleration compares recent 14-day relative performance with the preceding 14 days. A high score is a research ranking, not a forecast.</div></div>
 <h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
 <div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
 </main>
@@ -126,8 +128,10 @@ $('run').addEventListener('click',async()=>{
   $('rotation').innerHTML=j.rotation.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td class="'+(a.return_30d>=0?'positive':'negative')+'">'+pct(a.return_30d)+'</td><td class="'+(a.outperformance_30d>=0?'positive':'negative')+'">'+pct(a.outperformance_30d)+'</td><td>'+a.rsi.toFixed(1)+'</td><td>'+a.trend+'</td></tr>').join('');
   $('leaders').innerHTML=j.leaders.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td>'+a.stage+'</td><td>'+a.leadership_score.toFixed(1)+'</td><td class="'+(a.return_30d>=0?'positive':'negative')+'">'+pct(a.return_30d)+'</td><td class="'+(a.outperformance_30d>=0?'positive':'negative')+'">'+pct(a.outperformance_30d)+'</td><td>'+a.btc_dependency_label+' ('+a.btc_correlation.toFixed(2)+')</td></tr>').join('');
   const lv=j.leader_validation;$('leaderValidation').textContent='Signal windows: '+lv.windows+' | Selected leader observations: '+lv.observations+' | Average next-30D leader return: '+pct(lv.leader_return)+' | Equal-weight alt basket: '+pct(lv.basket_return)+' | Average excess vs basket: '+pct(lv.excess_vs_basket)+' | Positive leader hit rate: '+lv.positive_hit_rate.toFixed(1)+'% | Average excess vs BTC: '+pct(lv.excess_vs_btc)+'. '+lv.note;
+  $('predictiveValidation').innerHTML=(j.predictive_validation||[]).map(v=>'<div style="padding:10px 0;border-bottom:1px solid #26364e"><b>Forward '+v.horizon+'D</b> · windows '+v.windows+'<br>6.0 leaders: '+pct(v.leader)+' · Alt basket: '+pct(v.basket)+' · Simple 30D momentum: '+pct(v.momentum_baseline)+' · BTC: '+pct(v.btc)+'<br>Excess vs basket: <b class="'+(v.excess_basket>=0?'positive':'negative')+'">'+pct(v.excess_basket)+'</b> · Excess vs simple baseline: <b class="'+(v.excess_baseline>=0?'positive':'negative')+'">'+pct(v.excess_baseline)+'</b> · Positive-window rate: '+v.positive_rate.toFixed(1)+'%</div>').join('')||'Insufficient history for forward validation.';
+  $('radar').innerHTML=(j.radar||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td>'+pct(a.rel7)+'</td><td>'+pct(a.rel14)+'</td><td>'+pct(a.rel30)+'</td><td>'+pct(a.acceleration)+'</td><td>'+pct(a.return90)+'</td><td><b>'+a.score.toFixed(1)+'</b></td></tr>').join('');
   drawEquityCurve(j.equity_curve);
-  $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. ALTITUDE AI 5.9 leadership scores are price-based research, not actual exchange flows or predictions.';
+  $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. ALTITUDE AI 6.0 predictive leadership scores are price-based research, not actual exchange flows or predictions.';
  }catch(e){showError(e.message);}
 });
 checkHealth();setInterval(checkHealth,30000);
@@ -617,6 +621,60 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
             'excess_vs_basket':0.0,'excess_vs_btc':0.0,'positive_hit_rate':0.0,
             'note':'Insufficient history to run the forward 30-day leader test.'}
 
+    # ALTITUDE AI 6.0: multi-horizon leadership and acceleration laboratory.
+    # All feature values are computed from prices at or before the signal index.
+    def predictive_leadership_at(sym, idx):
+        vals=series[sym]
+        if idx < 90: return None
+        def ret(arr, n):
+            return arr[idx]/arr[idx-n]-1 if arr[idx-n] else 0.0
+        r7, r14, r30, r60, r90 = (ret(vals,n) for n in (7,14,30,60,90))
+        b7, b14, b30, b60, b90 = (ret(btc,n) for n in (7,14,30,60,90))
+        x7,x14,x30,x60,x90 = r7-b7,r14-b14,r30-b30,r60-b60,r90-b90
+        prev14=(vals[idx-14]/vals[idx-28]-1 if vals[idx-28] else 0.0) - (btc[idx-14]/btc[idx-28]-1 if btc[idx-28] else 0.0)
+        acceleration=x14-prev14
+        ma20=sma(vals,idx,20); ma50=sma(vals,idx,50); ma90=sma(vals,idx,90)
+        trend=100 if ma20 and ma50 and ma90 and vals[idx]>ma20>ma50>ma90 else (70 if ma20 and ma50 and vals[idx]>ma20>ma50 else (45 if ma20 and vals[idx]>ma20 else 15))
+        lo=max(1,idx-59)
+        ar=[vals[q]/vals[q-1]-1 for q in range(lo,idx+1) if vals[q-1]]
+        br=[btc[q]/btc[q-1]-1 for q in range(lo,idx+1) if btc[q-1]]
+        corr,beta=corr_beta(ar,br)
+        # Convert raw returns into bounded, interpretable component scores.
+        rel_score=0.25*clamp(50+x7*250)+0.25*clamp(50+x14*220)+0.25*clamp(50+x30*180)+0.15*clamp(50+x60*120)+0.10*clamp(50+x90*90)
+        accel_score=clamp(50+acceleration*350)
+        absolute_score=clamp(50+r30*180)
+        independence=clamp(50+(0.45-corr)*55)
+        score=0.34*rel_score+0.22*accel_score+0.18*trend+0.16*absolute_score+0.10*independence
+        return {'symbol':sym,'rel7':x7,'rel14':x14,'rel30':x30,'rel60':x60,'rel90':x90,'acceleration':acceleration,
+                'return90':r90,'score':clamp(score),'trend':trend,'correlation':corr}
+
+    radar=[predictive_leadership_at(sym,len(common_dates)-1) for sym in alt_symbols]
+    radar=sorted([x for x in radar if x is not None],key=lambda x:x['score'],reverse=True)
+    predictive_validation=[]
+    # Use a fixed 7-day sampling grid and evaluate four forward horizons.
+    max_h=60
+    first_signal=100
+    for horizon in (7,14,30,60):
+        picked=[]; basket_vals=[]; baseline_vals=[]; btc_vals=[]
+        for signal_idx in range(first_signal,len(common_dates)-max_h,7):
+            ranked=[predictive_leadership_at(sym,signal_idx) for sym in alt_symbols]
+            ranked=sorted([x for x in ranked if x is not None],key=lambda x:x['score'],reverse=True)
+            if not ranked: continue
+            selected=ranked[:3]
+            selected_ret=[series[x['symbol']][signal_idx+horizon]/series[x['symbol']][signal_idx]-1 for x in selected if series[x['symbol']][signal_idx]>0]
+            basket_ret=[series[s][signal_idx+horizon]/series[s][signal_idx]-1 for s in alt_symbols if series[s][signal_idx]>0]
+            # Naive benchmark: top three by trailing 30-day absolute return, known at signal time.
+            naive=sorted(alt_symbols,key=lambda z: series[z][signal_idx]/series[z][signal_idx-30] if series[z][signal_idx-30] else 0,reverse=True)[:3]
+            naive_ret=[series[z][signal_idx+horizon]/series[z][signal_idx]-1 for z in naive if series[z][signal_idx]>0]
+            if selected_ret and basket_ret and naive_ret:
+                picked.append(sum(selected_ret)/len(selected_ret)); basket_vals.append(sum(basket_ret)/len(basket_ret))
+                baseline_vals.append(sum(naive_ret)/len(naive_ret)); btc_vals.append(btc[signal_idx+horizon]/btc[signal_idx]-1)
+        if picked:
+            avg=lambda a:sum(a)/len(a)
+            predictive_validation.append({'horizon':horizon,'windows':len(picked),'leader':avg(picked),'basket':avg(basket_vals),
+                'momentum_baseline':avg(baseline_vals),'btc':avg(btc_vals),'excess_basket':avg(picked)-avg(basket_vals),
+                'excess_baseline':avg(picked)-avg(baseline_vals),'positive_rate':100*sum(x>0 for x in picked)/len(picked)})
+
     def simulate(model_scores, start_index=0, end_index=None, gates=None):
         if end_index is None: end_index=len(common_dates)-1
         eq=peak=bench=1.0; dd=0.0; active=False; entry_eq=None
@@ -702,8 +760,8 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
     return {"current":current,"metrics":metrics,"comparison":comparison,"oos":oos_rows,"oos_note":oos_note,
             "walk_forward":wf_rows,"false_breakout":false_breakout_flags[-1],"adaptive_thresholds":adaptive_thresholds[-1],
             "btc_regime":btc_regimes[-1],"relative_breadth":rb,"absolute_breadth":ab,"relative_persistence_14d":relative_persistence14[-1],"rotation_quality":rq,"rotation_state":rotation_state,"rotation_stage":rotation_stages[-1],
-            "market_health_score":latest_health,"market_regime":market_regime,"execution_model":"5.3 rotation-aware control (retained in 5.9)",
-            "leaders":leaders,"leader_validation":leader_validation,
+            "market_health_score":latest_health,"market_regime":market_regime,"execution_model":"5.3 rotation-aware control (retained in 6.0)",
+            "leaders":leaders,"leader_validation":leader_validation,"radar":radar,"predictive_validation":predictive_validation,
             "assets":latest_assets,"rotation":latest_rotation,"equity_curve":equity_curve,"asset_count":len(ASSETS),
             "start":datetime.fromtimestamp(common_dates[0],timezone.utc).date().isoformat(),
             "end":datetime.fromtimestamp(common_dates[-1],timezone.utc).date().isoformat()}
