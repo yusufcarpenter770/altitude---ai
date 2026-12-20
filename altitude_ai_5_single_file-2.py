@@ -70,6 +70,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="card"><div class="label">MARKET FACTOR CONTRIBUTION</div><div id="factors" class="status">No analysis yet.</div></div>
 <div class="card"><div class="label">BACKTEST SUMMARY</div><table><tbody id="summary"><tr><td>Benchmark return</td><td>—</td></tr><tr><td>Exposure</td><td>—</td></tr><tr><td>Assets retrieved</td><td>—</td></tr><tr><td>Data window</td><td>—</td></tr></tbody></table></div>
 </div>
+<h2 class="section">Strategy equity curve</h2>
+<div class="card" style="padding:14px">
+  <div class="label">GROWTH OF $1 — STRATEGY VS BUY-AND-HOLD BASKET</div>
+  <canvas id="equityChart" height="260" style="display:block;width:100%;height:260px;margin-top:12px"></canvas>
+  <div class="sub">Daily simulated portfolio value, starting at $1.00. This is historical research, not a forecast.</div>
+</div>
 <h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
 <div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
 </main>
@@ -78,6 +84,25 @@ const $=id=>document.getElementById(id);
 async function checkHealth(){try{const r=await fetch('/api/health',{cache:'no-store'});const j=await r.json();$('health').textContent=j.status==='ok'?'BACKEND ONLINE':'BACKEND ISSUE';}catch(e){$('health').textContent='BACKEND OFFLINE';}}
 function pct(v){return (v>=0?'+':'')+(v*100).toFixed(2)+'%'}
 function showError(msg){$('status').textContent='Backtest failed: '+msg;$('run').disabled=false;$('run').textContent='FETCH DATA & RUN BACKTEST';}
+function drawEquityCurve(points){
+ const canvas=$('equityChart'); if(!canvas||!points||!points.length)return;
+ const dpr=window.devicePixelRatio||1, w=Math.max(300,canvas.clientWidth), h=260;
+ canvas.width=w*dpr; canvas.height=h*dpr;
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const pad={l:48,r:12,t:16,b:30}, pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+ const vals=points.flatMap(p=>[p.strategy,p.benchmark]).filter(Number.isFinite);
+ let min=Math.min(0.5,...vals),max=Math.max(1.1,...vals);
+ if(max-min<0.1){max=min+0.1;}
+ const y=v=>pad.t+(max-v)/(max-min)*ph, x=i=>pad.l+i/(points.length-1||1)*pw;
+ ctx.font='11px system-ui';ctx.lineWidth=1;ctx.strokeStyle='#26364e';ctx.fillStyle='#91a2bb';
+ for(let k=0;k<=4;k++){const v=min+(max-min)*k/4, yy=y(v);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillText(v.toFixed(2)+'x',4,yy+4);}
+ function line(key,color){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.2;points.forEach((p,i)=>{const xx=x(i),yy=y(p[key]);if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);});ctx.stroke();}
+ line('strategy','#55d6e8');line('benchmark','#f4b860');
+ ctx.fillStyle='#55d6e8';ctx.fillText('Strategy',pad.l, h-7);
+ ctx.fillStyle='#f4b860';ctx.fillText('Buy & hold',pad.l+85,h-7);
+ ctx.fillStyle='#91a2bb';ctx.fillText(points[0].date,pad.l,h-18);
+ ctx.textAlign='right';ctx.fillText(points[points.length-1].date,w-pad.r,h-18);ctx.textAlign='left';
+}
 $('run').addEventListener('click',async()=>{
  $('run').disabled=true;$('run').textContent='ANALYSING…';$('status').textContent='Downloading daily candles and calculating market factors. This may take a little while…';
  try{
@@ -89,6 +114,7 @@ $('run').addEventListener('click',async()=>{
   $('summary').innerHTML='<tr><td>Benchmark return</td><td>'+pct(j.metrics.benchmark_return)+'</td></tr><tr><td>Market exposure</td><td>'+j.metrics.exposure.toFixed(1)+'%</td></tr><tr><td>Assets retrieved</td><td>'+j.assets.length+' / '+j.asset_count+'</td></tr><tr><td>Data window</td><td>'+j.start+' to '+j.end+'</td></tr>';
   $('factors').innerHTML=j.current.factors.map(f=>'<div style="margin:10px 0"><div>'+f.name+' <b style="float:right">'+f.score.toFixed(1)+'/100</b></div><div class="bar"><i style="width:'+f.score+'%"></i></div></div>').join('');
   $('assets').innerHTML=j.assets.map(a=>'<tr><td>'+a.symbol+'</td><td>$'+a.close.toLocaleString(undefined,{maximumFractionDigits:6})+'</td><td class="'+(a.change>=0?'positive':'negative')+'">'+pct(a.change)+'</td><td class="positive">OK</td></tr>').join('');
+  drawEquityCurve(j.equity_curve);
   $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. Model is a research tool, not a prediction.';
  }catch(e){showError(e.message);}
 });
@@ -228,6 +254,8 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
     # Long/flat simulation: signal uses yesterday's score; today's return follows.
     equity, peak, max_dd = 1.0, 1.0, 0.0
     benchmark = 1.0
+    equity_curve = [{"date": datetime.fromtimestamp(common_dates[0], timezone.utc).date().isoformat(),
+                     "strategy": 1.0, "benchmark": 1.0}]
     in_market = False
     entry_equity = None
     trade_returns, exposure_days = [], 0
@@ -250,6 +278,11 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
         benchmark *= (1 + basket_returns[i])
         peak = max(peak, equity)
         max_dd = max(max_dd, (peak - equity) / peak if peak else 0)
+        equity_curve.append({
+            "date": datetime.fromtimestamp(common_dates[i], timezone.utc).date().isoformat(),
+            "strategy": round(equity, 6),
+            "benchmark": round(benchmark, 6),
+        })
 
     if in_market and entry_equity:
         trade_returns.append(equity / entry_equity - 1)
@@ -283,6 +316,7 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
         latest_assets.append({"symbol": symbol, "close": vals[-1], "change": change})
     return {
         "current": current, "metrics": metrics, "assets": latest_assets,
+        "equity_curve": equity_curve,
         "asset_count": len(ASSETS), "start": datetime.fromtimestamp(common_dates[0], timezone.utc).date().isoformat(),
         "end": datetime.fromtimestamp(common_dates[-1], timezone.utc).date().isoformat(),
     }
