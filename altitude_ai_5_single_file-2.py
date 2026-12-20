@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ALTITUDE AI 6.1 — robust leadership validation dashboard
+ALTITUDE AI 6.2 — early accumulation and false-leader research dashboard
 Runs on Render with: python altitude_ai_5_single_file-2.py
 Uses public Binance daily candles; no API key is required for public market data.
 """
@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-APP_NAME = "ALTITUDE AI 6.1"
+APP_NAME = "ALTITUDE AI 6.2"
 PORT = int(os.environ.get("PORT", "10000"))
 ASSETS = ["BTC", "ETH", "BNB", "XRP", "SOL", "ADA",
           "DOGE", "TRX", "AVAX", "LINK", "DOT", "LTC"]
@@ -32,7 +32,7 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ALTITUDE AI 6.1</title>
+<title>ALTITUDE AI 6.2</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--line:#26364e;--muted:#91a2bb;--text:#edf4ff;--cyan:#55d6e8;--green:#42d392;--red:#ff7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#142b43 0,transparent 36%),var(--bg);color:var(--text);font:15px system-ui,Arial}
@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </style>
 </head>
 <body><main>
-<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 6.1</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
+<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 6.2</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
 <section class="hero"><h1>Read the market climate.</h1><p>Robust leadership research: non-overlapping forward tests, BTC-regime breakdowns, confidence intervals and false-leader checks. The proven 5.3 execution engine stays isolated as the control.</p>
 <div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">FETCH DATA & RUN BACKTEST</button></div>
 <div class="status" id="status">Ready. Run the backtest to download historical daily prices.</div></section>
@@ -82,7 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="card"><div class="label">LEADERSHIP SCORE — RELATIVE STRENGTH, ABSOLUTE RETURN, PERSISTENCE, MOMENTUM AND TREND</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Stage</th><th>Leadership</th><th>30D return</th><th>vs BTC</th><th>BTC dependency</th></tr></thead><tbody id="leaders"><tr><td colspan="7">Run backtest to identify leaders.</td></tr></tbody></table><div class="sub">BTC dependency is a rolling 60-day daily-return correlation, not proof of causation or actual capital flows.</div></div>
 <h2 class="section">Early-leader historical validation</h2><div class="card"><div class="label">NO-LOOKAHEAD TEST — LEADERS SELECTED USING PAST DATA, THEN MEASURED OVER THE FOLLOWING 30 DAYS</div><div id="leaderValidation" class="status">Run backtest to validate early leaders.</div></div>
 <h2 class="section">ALTITUDE 6.1 — non-overlapping validation laboratory</h2><div class="card"><div class="label">MULTI-HORIZON FORWARD TESTS · SELECTED TOP-3 VS EQUAL-WEIGHT ALT BASKET VS SIMPLE 30D MOMENTUM BASELINE</div><div id="predictiveValidation" class="status">Run backtest to test whether leadership signals actually predict future relative performance.</div><div class="sub">Each signal uses only information available on that date. This legacy overlapping-window view is retained for comparison; use the non-overlapping validation below for the stricter check.</div></div>
-<h2 class="section">6.1 non-overlapping & regime validation</h2><div class="card"><div class="label">FORWARD WINDOWS SPACED BY THEIR HORIZON — RESULTS SPLIT BY BTC REGIME AT SIGNAL TIME</div><div id="robustValidation" class="status">Run backtest to test non-overlapping forward outcomes.</div><div class="sub">Non-overlapping forward periods reduce repeated counting. Confidence intervals are approximate and remain sensitive to the small fixed asset universe.</div></div><h2 class="section">Multi-horizon leadership radar</h2><div class="card"><table><thead><tr><th>Rank</th><th>Asset</th><th>7D vs BTC</th><th>14D vs BTC</th><th>30D vs BTC</th><th>Acceleration</th><th>90D return</th><th>6.1 score</th></tr></thead><tbody id="radar"><tr><td colspan="8">Run backtest to calculate multi-horizon leadership.</td></tr></tbody></table><div class="sub">Acceleration compares recent 14-day relative performance with the preceding 14 days. A high score is a research ranking, not a forecast.</div></div>
+<h2 class="section">6.1 non-overlapping & regime validation</h2><div class="card"><div class="label">FORWARD WINDOWS SPACED BY THEIR HORIZON — RESULTS SPLIT BY BTC REGIME AT SIGNAL TIME</div><div id="robustValidation" class="status">Run backtest to test non-overlapping forward outcomes.</div><div class="sub">Non-overlapping forward periods reduce repeated counting. Confidence intervals are approximate and remain sensitive to the small fixed asset universe.</div></div><h2 class="section">ALTITUDE 6.2 — early accumulation radar</h2><div class="card"><div class="label">EARLY PRICE-STRUCTURE CLUES · FALSE-LEADER PENALTY · BTC-REGIME CONTEXT</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Accumulation score</th><th>Absolute 30D</th><th>Relative 30D</th><th>Structure</th><th>Assessment</th></tr></thead><tbody id="accumulation"><tr><td colspan="7">Run backtest to detect early accumulation candidates.</td></tr></tbody></table><div class="sub" id="accumulationNote">Research ranking only; no capital-flow inference and no execution impact.</div></div><h2 class="section">Multi-horizon leadership radar</h2><div class="card"><table><thead><tr><th>Rank</th><th>Asset</th><th>7D vs BTC</th><th>14D vs BTC</th><th>30D vs BTC</th><th>Acceleration</th><th>90D return</th><th>6.0 score</th></tr></thead><tbody id="radar"><tr><td colspan="8">Run backtest to calculate multi-horizon leadership.</td></tr></tbody></table><div class="sub">Acceleration compares recent 14-day relative performance with the preceding 14 days. A high score is a research ranking, not a forecast.</div></div>
 <h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
 <div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
 </main>
@@ -131,8 +131,10 @@ $('run').addEventListener('click',async()=>{
   $('predictiveValidation').innerHTML=(j.predictive_validation||[]).map(v=>'<div style="padding:10px 0;border-bottom:1px solid #26364e"><b>Forward '+v.horizon+'D</b> · windows '+v.windows+'<br>6.0 leaders: '+pct(v.leader)+' · Alt basket: '+pct(v.basket)+' · Simple 30D momentum: '+pct(v.momentum_baseline)+' · BTC: '+pct(v.btc)+'<br>Excess vs basket: <b class="'+(v.excess_basket>=0?'positive':'negative')+'">'+pct(v.excess_basket)+'</b> · Excess vs simple baseline: <b class="'+(v.excess_baseline>=0?'positive':'negative')+'">'+pct(v.excess_baseline)+'</b> · Positive-window rate: '+v.positive_rate.toFixed(1)+'%</div>').join('')||'Insufficient history for forward validation.';
   $('robustValidation').innerHTML=(j.robust_validation||[]).map(v=>'<div style="padding:10px 0;border-bottom:1px solid #26364e"><b>Forward '+v.horizon+'D</b> · non-overlapping windows '+v.windows+'<br>Selected leaders '+pct(v.leader)+' · Equal-weight alt basket '+pct(v.basket)+' · 30D momentum '+pct(v.momentum)+'<br>Leader excess vs basket: <b class="'+(v.excess>=0?'positive':'negative')+'">'+pct(v.excess)+'</b> · vs momentum: '+pct(v.excess_momentum)+' · positive excess windows '+v.positive_rate.toFixed(1)+'%<br>Approx. 95% interval for excess: '+pct(v.ci_low)+' to '+pct(v.ci_high)+'<br>'+v.groups.map(g=>g.regime+': '+g.windows+' windows, excess '+pct(g.excess)).join(' | ')+'</div>').join('')||'Insufficient history for non-overlapping validation.';
   $('radar').innerHTML=(j.radar||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td>'+pct(a.rel7)+'</td><td>'+pct(a.rel14)+'</td><td>'+pct(a.rel30)+'</td><td>'+pct(a.acceleration)+'</td><td>'+pct(a.return90)+'</td><td><b>'+a.score.toFixed(1)+'</b></td></tr>').join('');
+  $('accumulation').innerHTML=(j.accumulation_radar||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td><b>'+a.score.toFixed(1)+'</b></td><td class="'+(a.return30>=0?'positive':'negative')+'">'+pct(a.return30)+'</td><td class="'+(a.relative30>=0?'positive':'negative')+'">'+pct(a.relative30)+'</td><td>'+a.structure+'</td><td>'+a.assessment+'</td></tr>').join('');
+  $('accumulationNote').textContent='BTC regime: '+j.accumulation_regime+'. Score rewards improving relative momentum plus improving absolute trend; false leaders are penalised when they only fall less than BTC.';
   drawEquityCurve(j.equity_curve);
-  $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. ALTITUDE AI 6.1 leadership research scores are price-based research, not actual exchange flows or predictions.';
+  $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. ALTITUDE AI 6.2 accumulation scores are price-based research, not actual exchange flows or predictions.';
  }catch(e){showError(e.message);}
 });
 checkHealth();setInterval(checkHealth,30000);
@@ -651,6 +653,51 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
 
     radar=[predictive_leadership_at(sym,len(common_dates)-1) for sym in alt_symbols]
     radar=sorted([x for x in radar if x is not None],key=lambda x:x['score'],reverse=True)
+
+    # ALTITUDE 6.2: early accumulation diagnostics. Uses only trailing data at idx.
+    # A relative leader is not treated as accumulation unless absolute structure improves too.
+    accumulation_radar=[]
+    btc_ma50=sma(btc,len(common_dates)-1,50)
+    btc_ma200=sma(btc,len(common_dates)-1,200)
+    btc_ret30=btc[-1]/btc[-31]-1 if len(btc)>30 and btc[-31] else 0.0
+    if btc_ret30>0 and btc_ma50 and btc[-1]>btc_ma50:
+        accumulation_regime='BTC EXPANSION'
+    elif btc_ma50 and btc_ma200 and btc[-1]<btc_ma50<btc_ma200:
+        accumulation_regime='BTC DOWNTREND'
+    elif btc_ma50 and btc[-1]>btc_ma50:
+        accumulation_regime='BTC RECOVERY / MIXED'
+    else:
+        accumulation_regime='BTC WEAK / MIXED'
+    for sym in alt_symbols:
+        vals=series[sym]; idx=len(vals)-1
+        if idx<90: continue
+        r7=vals[idx]/vals[idx-7]-1 if vals[idx-7] else 0.0
+        r14=vals[idx]/vals[idx-14]-1 if vals[idx-14] else 0.0
+        r30=vals[idx]/vals[idx-30]-1 if vals[idx-30] else 0.0
+        b30=btc[idx]/btc[idx-30]-1 if btc[idx-30] else 0.0
+        relative30=r30-b30
+        prev14=(vals[idx-14]/vals[idx-28]-1 if vals[idx-28] else 0.0) - (btc[idx-14]/btc[idx-28]-1 if btc[idx-28] else 0.0)
+        acceleration=relative30-prev14
+        ma20=sma(vals,idx,20); ma50=sma(vals,idx,50)
+        prior_ma20=sma(vals,idx-7,20)
+        above20=bool(ma20 and vals[idx]>ma20)
+        rising20=bool(ma20 and prior_ma20 and ma20>prior_ma20)
+        trend=100 if ma20 and ma50 and vals[idx]>ma20>ma50 else (65 if above20 else 20)
+        # Penalise relative winners whose own price is still declining or structurally weak.
+        false_leader=(relative30>0 and (r30<0 or not above20))
+        rel_component=clamp(50+relative30*220)
+        accel_component=clamp(50+acceleration*260)
+        absolute_component=clamp(50+r30*220)
+        structure_component=(55 if above20 else 15)+(25 if rising20 else 0)+(20 if ma20 and ma50 and ma20>ma50 else 0)
+        raw=0.30*rel_component+0.25*accel_component+0.25*absolute_component+0.20*structure_component
+        penalty=18 if false_leader else 0
+        # Regime context modifies interpretation, not execution: defensive tape raises the proof bar.
+        regime_adjustment= -5 if accumulation_regime=='BTC DOWNTREND' and r30<0 else (3 if accumulation_regime=='BTC EXPANSION' and r30>0 else 0)
+        score=clamp(raw-penalty+regime_adjustment)
+        structure=('ABOVE RISING 20D' if above20 and rising20 else ('ABOVE 20D' if above20 else 'BELOW 20D'))
+        assessment=('FALSE-LEADER RISK' if false_leader else ('EARLY ACCUMULATION WATCH' if score>=65 and r30>0 else ('IMPROVING RELATIVE STRENGTH' if relative30>0 else 'NO CLEAR ACCUMULATION')))
+        accumulation_radar.append({'symbol':sym,'score':score,'return30':r30,'relative30':relative30,'structure':structure,'assessment':assessment,'false_leader':false_leader})
+    accumulation_radar.sort(key=lambda x:x['score'],reverse=True)
     predictive_validation=[]
     # Use a fixed 7-day sampling grid and evaluate four forward horizons.
     max_h=60
@@ -806,7 +853,7 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
             "walk_forward":wf_rows,"false_breakout":false_breakout_flags[-1],"adaptive_thresholds":adaptive_thresholds[-1],
             "btc_regime":btc_regimes[-1],"relative_breadth":rb,"absolute_breadth":ab,"relative_persistence_14d":relative_persistence14[-1],"rotation_quality":rq,"rotation_state":rotation_state,"rotation_stage":rotation_stages[-1],
             "market_health_score":latest_health,"market_regime":market_regime,"execution_model":"5.3 rotation-aware control (retained in 6.1)",
-            "leaders":leaders,"leader_validation":leader_validation,"radar":radar,"predictive_validation":predictive_validation,"robust_validation":robust_validation,
+            "leaders":leaders,"leader_validation":leader_validation,"radar":radar,"accumulation_radar":accumulation_radar,"accumulation_regime":accumulation_regime,"predictive_validation":predictive_validation,"robust_validation":robust_validation,
             "assets":latest_assets,"rotation":latest_rotation,"equity_curve":equity_curve,"asset_count":len(ASSETS),
             "start":datetime.fromtimestamp(common_dates[0],timezone.utc).date().isoformat(),
             "end":datetime.fromtimestamp(common_dates[-1],timezone.utc).date().isoformat()}
