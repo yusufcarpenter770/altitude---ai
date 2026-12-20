@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ALTITUDE AI 5.7 — single-file research dashboard
+ALTITUDE AI 5.8 — single-file research dashboard
 Runs on Render with: python altitude_ai_5_single_file-2.py
 Uses public Binance daily candles; no API key is required for public market data.
 """
@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-APP_NAME = "ALTITUDE AI 5.7"
+APP_NAME = "ALTITUDE AI 5.8"
 PORT = int(os.environ.get("PORT", "10000"))
 ASSETS = ["BTC", "ETH", "BNB", "XRP", "SOL", "ADA",
           "DOGE", "TRX", "AVAX", "LINK", "DOT", "LTC"]
@@ -32,7 +32,7 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ALTITUDE AI 5.7</title>
+<title>ALTITUDE AI 5.8</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--line:#26364e;--muted:#91a2bb;--text:#edf4ff;--cyan:#55d6e8;--green:#42d392;--red:#ff7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#142b43 0,transparent 36%),var(--bg);color:var(--text);font:15px system-ui,Arial}
@@ -56,13 +56,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </style>
 </head>
 <body><main>
-<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 5.7</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
-<section class="hero"><h1>Read the market climate.</h1><p>Rotation intelligence: separates absolute altcoin gains from relative outperformance versus BTC, measures 14-day persistence and rotation quality, and compares a soft regime-aware model against the 5.3 baseline.</p>
+<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 5.8</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
+<section class="hero"><h1>Read the market climate.</h1><p>Rotation intelligence: separates market health from relative altcoin strength, classifies four price-based rotation stages, and preserves the 5.3 trading engine as the control until new evidence proves an improvement.</p>
 <div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">FETCH DATA & RUN BACKTEST</button></div>
 <div class="status" id="status">Ready. Run the backtest to download historical daily prices.</div></section>
 <div class="grid">
-<div class="card"><div class="label">CURRENT MARKET SCORE</div><div class="value" id="score">—</div><div class="sub" id="regime">Awaiting data</div></div>
-<div class="card"><div class="label">STRATEGY RETURN</div><div class="value" id="ret">—</div><div class="sub">After estimated trading fees</div></div>
+<div class="card"><div class="label">CURRENT MARKET HEALTH</div><div class="value" id="score">—</div><div class="sub" id="regime">Awaiting data</div></div>
+<div class="card"><div class="label">STRATEGY RETURN</div><div class="value" id="ret">—</div><div class="sub">After estimated fees · 5.3 control execution retained in 5.8</div></div>
 <div class="card"><div class="label">MAX DRAWDOWN</div><div class="value" id="dd">—</div><div class="sub">Strategy equity curve</div></div>
 <div class="card"><div class="label">WIN RATE</div><div class="value" id="win">—</div><div class="sub" id="trades">Completed trades: —</div></div>
 </div>
@@ -76,7 +76,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
   <canvas id="equityChart" height="260" style="display:block;width:100%;height:260px;margin-top:12px"></canvas>
   <div class="sub">Daily simulated portfolio value, starting at $1.00. This is historical research, not a forecast.</div>
 </div>
-<h2 class="section">Strategy comparison</h2><div class="card"><div class="label">SAME ASSETS, DATES, FEES AND ENTRY/EXIT THRESHOLDS</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Run backtest to compare models.</td></tr></tbody></table><div class="sub">5.1 baseline, 5.2 expanded, 5.3 rotation-aware, 5.4 fixed gate, 5.5 adaptive gate, 5.6 regime-aware and 5.7 rotation-quality model.</div></div><h2 class="section">Out-of-sample validation</h2><div class="card"><div class="label">FINAL 25% OF HISTORY — CHRONOLOGICAL HOLDOUT</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="oos"><tr><td colspan="5">Run backtest to validate.</td></tr></tbody></table><div class="sub" id="oosNote">Fixed rules; historical holdout is not a forecast.</div><div class="sub" id="wfNote">Walk-forward checks will appear after analysis.</div></div><h2 class="section">Capital rotation intelligence</h2><div class="card"><div id="rotationState" class="status">Awaiting data.</div></div><h2 class="section">Capital rotation leaderboard</h2>
+<h2 class="section">Strategy comparison</h2><div class="card"><div class="label">SAME ASSETS, DATES, FEES AND ENTRY/EXIT THRESHOLDS</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Run backtest to compare models.</td></tr></tbody></table><div class="sub">5.1 baseline through 5.7 rotation-quality. 5.8 keeps the 5.3 execution engine as its control and separates market health from rotation stage.</div></div><h2 class="section">Out-of-sample validation</h2><div class="card"><div class="label">FINAL 25% OF HISTORY — CHRONOLOGICAL HOLDOUT</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="oos"><tr><td colspan="5">Run backtest to validate.</td></tr></tbody></table><div class="sub" id="oosNote">Fixed rules; historical holdout is not a forecast.</div><div class="sub" id="wfNote">Walk-forward checks will appear after analysis.</div></div><h2 class="section">Capital rotation intelligence</h2><div class="card"><div id="rotationState" class="status">Awaiting data.</div></div><h2 class="section">Capital rotation leaderboard</h2>
 <div class="card"><div class="label">30-DAY ALTCOIN PERFORMANCE — 10 ALTCOINS (EXCLUDES BTC AND ETH)</div><table><thead><tr><th>Rank</th><th>Asset</th><th>30D return</th><th>vs BTC</th><th>RSI (14)</th><th>Trend</th></tr></thead><tbody id="rotation"><tr><td colspan="6">Run backtest to rank assets.</td></tr></tbody></table></div>
 <h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
 <div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
@@ -110,7 +110,7 @@ $('run').addEventListener('click',async()=>{
  try{
   const r=await fetch('/api/backtest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days:+$('days').value,entry:+$('entry').value,exit:+$('exit').value})});
   const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
-  $('score').textContent=j.current.score.toFixed(1)+'/100';$('regime').textContent=j.current.regime;
+  $('score').textContent=j.current.score.toFixed(1)+'/100';$('regime').textContent=j.current.regime+' | '+j.rotation_stage;
   $('ret').textContent=pct(j.metrics.strategy_return);$('ret').className='value '+(j.metrics.strategy_return>=0?'positive':'negative');
   $('dd').textContent=pct(-j.metrics.max_drawdown);$('win').textContent=j.metrics.win_rate.toFixed(1)+'%';$('trades').textContent='Completed trades: '+j.metrics.trades;
   $('summary').innerHTML='<tr><td>Benchmark return</td><td>'+pct(j.metrics.benchmark_return)+'</td></tr><tr><td>Market exposure</td><td>'+j.metrics.exposure.toFixed(1)+'%</td></tr><tr><td>Assets retrieved</td><td>'+j.assets.length+' / '+j.asset_count+'</td></tr><tr><td>Data window</td><td>'+j.start+' to '+j.end+'</td></tr>';
@@ -122,7 +122,7 @@ $('run').addEventListener('click',async()=>{
   $('rotationState').textContent=j.rotation_state;
   $('rotation').innerHTML=j.rotation.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td class="'+(a.return_30d>=0?'positive':'negative')+'">'+pct(a.return_30d)+'</td><td class="'+(a.outperformance_30d>=0?'positive':'negative')+'">'+pct(a.outperformance_30d)+'</td><td>'+a.rsi.toFixed(1)+'</td><td>'+a.trend+'</td></tr>').join('');
   drawEquityCurve(j.equity_curve);
-  $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. 5.6 is a research model, not a prediction.';
+  $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. ALTITUDE AI 5.8 is a price-based research model, not a prediction or a measure of actual exchange flows.';
  }catch(e){showError(e.message);}
 });
 checkHealth();setInterval(checkHealth,30000);
@@ -130,7 +130,7 @@ checkHealth();setInterval(checkHealth,30000);
 
 
 def fetch_json(url, timeout=25):
-    request = Request(url, headers={"User-Agent": "ALTITUDE-AI/5.6"})
+    request = Request(url, headers={"User-Agent": "ALTITUDE-AI/5.8"})
     with urlopen(request, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
 
@@ -475,6 +475,60 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
         # 80% of proven 5.3 score + 20% independent rotation-quality score.
         scores57.append(clamp(0.80*scores53[i]+0.20*quality+adjustment57))
 
+    # ALTITUDE AI 5.8: keep the proven 5.3 score as the execution control.
+    # Market health is calculated separately and excludes relative breadth, so
+    # relative outperformance alone cannot manufacture a RISK-ON classification.
+    market_health_scores=[]
+    rotation_stages=[]
+    previous_rp14=[]
+    for i in range(len(common_dates)):
+        f=components[i]
+        if not f:
+            market_health_scores.append(50.0)
+            rotation_stages.append("INSUFFICIENT HISTORY")
+            previous_rp14.append(50.0)
+            continue
+        # Health measures absolute participation, trend and broad market support.
+        # Relative breadth is intentionally excluded from this score.
+        health=(0.30*absolute_breadth[i] + 0.25*f["altcoin_trend"] +
+                0.15*f["breadth"] + 0.10*f["bitcoin_trend"] +
+                0.10*f["ethbtc"] + 0.05*f["rsi_momentum"] +
+                0.05*f["macd_momentum"])
+        market_health_scores.append(clamp(health))
+        prior_window=relative_breadth[max(1,i-27):max(1,i-13)]
+        prior_rp=sum(prior_window)/len(prior_window) if prior_window else 50.0
+        previous_rp14.append(prior_rp)
+        rp14=relative_persistence14[i]
+        rb=relative_breadth[i]
+        ab=absolute_breadth[i]
+        trend=f["altcoin_trend"]
+        breadth=f["breadth"]
+        # Exhaustion requires broad positive participation followed by weakening
+        # relative persistence; an elevated RSI alone is not enough.
+        if ab>=60 and previous_rp14[i]-rp14>=10:
+            stage="STAGE 4 — ROTATION EXHAUSTION WATCH"
+        elif ab>=60 and trend>=50 and breadth>=50:
+            stage="STAGE 3 — BROAD ALTCOIN EXPANSION"
+        elif rb>=60 and ab>=40 and rp14>=60 and btc_regimes[i] != "DECLINE":
+            stage="STAGE 2 — ACCUMULATION CONFIRMATION"
+        elif rb>=60 and rp14>=55:
+            stage="STAGE 1 — EARLY RELATIVE STRENGTH"
+        else:
+            stage="NO CONFIRMED ROTATION"
+        rotation_stages.append(stage)
+
+    # Strict market labels: RISK-ON requires positive absolute breadth and trend.
+    latest_health=market_health_scores[-1]
+    latest_f=components[-1]
+    if (latest_health>=65 and absolute_breadth[-1]>=60 and
+            latest_f.get("altcoin_trend",0)>=50 and
+            btc_regimes[-1] in ("EXPANSION", "ACCUMULATION")):
+        market_regime="RISK-ON"
+    elif latest_health<40 or (btc_regimes[-1]=="DECLINE" and absolute_breadth[-1]<40):
+        market_regime="RISK-OFF / DEFENSIVE"
+    else:
+        market_regime="NEUTRAL / TRANSITION"
+
     def simulate(model_scores, start_index=0, end_index=None, gates=None):
         if end_index is None: end_index=len(common_dates)-1
         eq=peak=bench=1.0; dd=0.0; active=False; entry_eq=None
@@ -500,13 +554,16 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
     m55,c55=simulate(scores55,gates=gates55)
     m56,c56=simulate(scores56)
     m57,c57=simulate(scores57)
-    metrics,equity_curve=m57,c57
+    # 5.8 intentionally retains 5.3 execution rules; the new layer is diagnostic, not an unvalidated trade filter.
+    m58,c58=simulate(scores53)
+    metrics,equity_curve=m58,c58
     comparison=[{"name":"ALTITUDE 5.1 baseline",**m51},{"name":"ALTITUDE 5.2 expanded",**m52},
                 {"name":"ALTITUDE 5.3 rotation-aware",**m53},{"name":"ALTITUDE 5.4 fixed gate",**m54},
-                {"name":"ALTITUDE 5.5 adaptive gate",**m55},{"name":"ALTITUDE 5.6 regime-aware rotation",**m56},{"name":"ALTITUDE 5.7 rotation-quality model",**m57}]
+                {"name":"ALTITUDE 5.5 adaptive gate",**m55},{"name":"ALTITUDE 5.6 regime-aware rotation",**m56},{"name":"ALTITUDE 5.7 rotation-quality model",**m57},
+                {"name":"ALTITUDE 5.8 health-separated (5.3 execution)",**m58}]
     split=max(65,int((len(common_dates)-1)*0.75))
     oos_rows=[]
-    for label,model_scores,gate_series in [("5.3 rotation-aware",scores53,None),("5.4 fixed gate",scores54,rotation_gates),("5.5 adaptive gate",scores55,gates55),("5.6 regime-aware",scores56,None),("5.7 rotation-quality",scores57,None)]:
+    for label,model_scores,gate_series in [("5.3 rotation-aware",scores53,None),("5.4 fixed gate",scores54,rotation_gates),("5.5 adaptive gate",scores55,gates55),("5.6 regime-aware",scores56,None),("5.7 rotation-quality",scores57,None),("5.8 health-separated",scores53,None)]:
         om,_=simulate(model_scores,start_index=split,end_index=len(common_dates)-1,gates=gate_series)
         oos_rows.append({"name":label,**om})
 
@@ -517,7 +574,7 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
         fold_start=max(65,int(n*(0.25*fold)))
         fold_end=min(n-1,int(n*(0.25*(fold+1))))
         if fold_end-fold_start<20: continue
-        for model_name,model_scores in [("5.3",scores53),("5.6",scores56),("5.7",scores57)]:
+        for model_name,model_scores in [("5.3",scores53),("5.6",scores56),("5.7",scores57),("5.8",scores53)]:
             fm,_=simulate(model_scores,start_index=fold_start,end_index=fold_end)
             wf_rows.append({"model":model_name,"fold":fold,"from":datetime.fromtimestamp(common_dates[fold_start],timezone.utc).date().isoformat(),
                             "to":datetime.fromtimestamp(common_dates[fold_end],timezone.utc).date().isoformat(),**fm})
@@ -527,8 +584,8 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
             ("Bitcoin trend","bitcoin_trend"),("Breadth persistence","breadth_persistence"),
             ("RSI momentum","rsi_momentum"),("MACD momentum","macd_momentum"),
             ("ADX trend strength (close-only proxy)","adx_trend_strength"),("BTC leadership proxy (not dominance)","btc_leadership_proxy"),("30D absolute altcoin breadth", "absolute_breadth"),("30D relative breadth vs BTC", "relative_breadth"),("Rotation quality", "rotation_quality")]
-    latest_score=scores57[-1]
-    regime="STRONG RISK-ON" if latest_score>=75 else ("RISK-ON" if latest_score>=60 else ("RISK-OFF" if latest_score<40 else "NEUTRAL / TRANSITION"))
+    latest_score=market_health_scores[-1]
+    regime=market_regime
     current={"score":latest_score,"regime":regime,"factors":[{"name":name,"score":(absolute_breadth[-1] if key=="absolute_breadth" else (relative_breadth[-1] if key=="relative_breadth" else (rotation_quality[-1] if key=="rotation_quality" else latest.get(key,50))))} for name,key in labels]}
     latest_assets=[]
     for symbol,vals in series.items():
@@ -553,7 +610,8 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
     oos_note=f"Holdout starts {datetime.fromtimestamp(common_dates[split],timezone.utc).date().isoformat()}; fixed rules, no parameter fitting."
     return {"current":current,"metrics":metrics,"comparison":comparison,"oos":oos_rows,"oos_note":oos_note,
             "walk_forward":wf_rows,"false_breakout":false_breakout_flags[-1],"adaptive_thresholds":adaptive_thresholds[-1],
-            "btc_regime":btc_regimes[-1],"relative_breadth":rb,"absolute_breadth":ab,"relative_persistence_14d":relative_persistence14[-1],"rotation_quality":rq,"rotation_state":rotation_state,
+            "btc_regime":btc_regimes[-1],"relative_breadth":rb,"absolute_breadth":ab,"relative_persistence_14d":relative_persistence14[-1],"rotation_quality":rq,"rotation_state":rotation_state,"rotation_stage":rotation_stages[-1],
+            "market_health_score":latest_health,"market_regime":market_regime,"execution_model":"5.3 rotation-aware control (retained in 5.8)",
             "assets":latest_assets,"rotation":latest_rotation,"equity_curve":equity_curve,"asset_count":len(ASSETS),
             "start":datetime.fromtimestamp(common_dates[0],timezone.utc).date().isoformat(),
             "end":datetime.fromtimestamp(common_dates[-1],timezone.utc).date().isoformat()}
