@@ -2,7 +2,7 @@
 """
 ALTITUDE AI 7.0 — expanded-universe accumulation and rotation research dashboard
 Runs on Render with: python altitude_ai_5_single_file-2.py
-Uses public Binance daily candles; no API key is required for public market data.
+Discovers liquid Bybit USDT perpetual markets; Binance daily candles remain the historical research source.
 """
 
 import json
@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-APP_NAME = "ALTITUDE AI 7.0"
+APP_NAME = "ALTITUDE AI 7.2"
 PORT = int(os.environ.get("PORT", "10000"))
 # Expanded liquid research universe. Binance public daily candles remain the
 # historical data source; Bybit tradability is a separate execution filter.
@@ -54,8 +54,8 @@ details{margin:14px 0;border:1px solid var(--line);border-radius:12px;background
 </style>
 </head>
 <body><main>
-<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 7.0</div><div class="tag">EARLY ACCUMULATION & CAPITAL ROTATION INTELLIGENCE</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
-<section class="hero"><h1>Find the strongest early setups.</h1><p>Expanded liquid-asset research universe · early accumulation detection · BTC-relative strength. Run analysis to refresh the rankings.</p>
+<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 7.2</div><div class="tag">EARLY ACCUMULATION & CAPITAL ROTATION INTELLIGENCE</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
+<section class="hero"><h1>Find the strongest early setups.</h1><p>Live Bybit USDT perpetual discovery · liquidity filtering · early accumulation detection · BTC-relative strength. Run analysis to refresh the rankings.</p>
 <div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">RUN MARKET ANALYSIS</button></div>
 <div class="status" id="status">Ready when you are. Run market analysis to load the latest data and rankings.</div></section>
 <div class="grid">
@@ -80,7 +80,12 @@ details{margin:14px 0;border:1px solid var(--line);border-radius:12px;background
 <div class="card"><div class="label">LEADERSHIP SCORE — RELATIVE STRENGTH, ABSOLUTE RETURN, PERSISTENCE, MOMENTUM AND TREND</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Stage</th><th>Leadership</th><th>30D return</th><th>vs BTC</th><th>BTC dependency</th></tr></thead><tbody id="leaders"><tr><td colspan="7">Run backtest to identify leaders.</td></tr></tbody></table><div class="sub">BTC dependency is a rolling 60-day daily-return correlation, not proof of causation or actual capital flows.</div></div>
 <details><summary>Research validation & extra indicators</summary><div class="inside"><h2 class="section">Early-leader historical validation</h2><div class="card"><div class="label">NO-LOOKAHEAD TEST — LEADERS SELECTED USING PAST DATA, THEN MEASURED OVER THE FOLLOWING 30 DAYS</div><div id="leaderValidation" class="status">Run backtest to validate early leaders.</div></div>
 <h2 class="section">ALTITUDE 6.0 — predictive edge laboratory</h2><div class="card"><div class="label">MULTI-HORIZON FORWARD TESTS · SELECTED TOP-3 VS EQUAL-WEIGHT ALT BASKET VS SIMPLE 30D MOMENTUM BASELINE</div><div id="predictiveValidation" class="status">Run backtest to test whether leadership signals actually predict future relative performance.</div><div class="sub">Each signal uses only information available on that date. Forward windows overlap, so observations are not independent. No signal is promoted into the trading engine unless it consistently beats both baselines out of sample.</div></div>
-</div></details><h2 class="section" id="legacy63">ALTITUDE 7.0 — accumulation radar</h2><div class="card"><div class="label">VOLUME CONFIRMATION · COMPRESSION · HIGHER LOWS · BTC-ADJUSTED STRENGTH</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Score</th><th>Volume ratio</th><th>Compression</th><th>Higher lows</th><th>Relative trend</th><th>Assessment</th></tr></thead><tbody id="accumulation"><tr><td colspan="8">Run backtest to calculate accumulation evidence.</td></tr></tbody></table><div class="sub">Volume ratio compares recent 20-day average quote-volume proxy with the preceding 20 days. Binance candle volume is base-asset volume, so this is a relative activity proxy, not verified dollar flow. Bybit listing and liquidity checks are not yet connected.</div><div class="status" id="accumValidation">Forward validation will appear after analysis.</div></div><h2 class="section">Multi-horizon leadership radar</h2><div class="card"><table><thead><tr><th>Rank</th><th>Asset</th><th>7D vs BTC</th><th>14D vs BTC</th><th>30D vs BTC</th><th>Acceleration</th><th>90D return</th><th>6.0 score</th></tr></thead><tbody id="radar"><tr><td colspan="8">Run backtest to calculate multi-horizon leadership.</td></tr></tbody></table><div class="sub">Acceleration compares recent 14-day relative performance with the preceding 14 days. A high score is a research ranking, not a forecast.</div></div>
+</div></details><h2 class="section" id="legacy63">ALTITUDE 7.0 — accumulation radar</h2><div class="card"><div class="label">VOLUME CONFIRMATION · COMPRESSION · HIGHER LOWS · BTC-ADJUSTED STRENGTH</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Score</th><th>Volume ratio</th><th>Compression</th><th>Higher lows</th><th>Relative trend</th><th>Assessment</th></tr></thead><tbody id="accumulation"><tr><td colspan="8">Run backtest to calculate accumulation evidence.</td></tr></tbody></table><div class="sub">Volume ratio compares recent 20-day average quote-volume proxy with the preceding 20 days. Binance candle volume is base-asset volume, so this is a relative activity proxy, not verified dollar flow. Universe: live Bybit USDT perpetuals with at least $5M reported 24h turnover. Historical candles are still sourced from Binance; Bybit eligibility does not guarantee execution liquidity.</div><div class="status" id="accumValidation">Forward validation will appear after analysis.</div></div><h2 class="section">Multi-horizon leadership radar</h2><div class="card"><table><thead><tr><th>Rank</th><th>Asset</th><th>7D vs BTC</th><th>14D vs BTC</th><th>30D vs BTC</th><th>Acceleration</th><th>90D return</th><th>6.0 score</th></tr></thead><tbody id="radar"><tr><td colspan="8">Run backtest to calculate multi-horizon leadership.</td></tr></tbody></table><div class="sub">Acceleration compares recent 14-day relative performance with the preceding 14 days. A high score is a research ranking, not a forecast.</div></div>
+<h2 class="section" id="prepump">PRE-PUMP BEHAVIOUR RADAR</h2>
+<div class="card"><div class="label">50-MINUTE FINGERPRINT MATCH · HISTORICAL + LIVE BYBIT MARKET DATA</div>
+<div class="status" id="prepumpStatus">Run market analysis to scan recent pre-pump behaviour.</div>
+<div class="table-wrap"><table><thead><tr><th>Rank</th><th>Asset</th><th>Pattern similarity</th><th>Volume acceleration</th><th>Compression</th><th>Higher lows</th><th>Resistance pressure</th><th>Historical examples</th><th>Assessment</th></tr></thead><tbody id="prepumpRows"><tr><td colspan="9">Waiting for scan.</td></tr></tbody></table></div>
+<div class="sub" id="prepumpNote">Similarity measures resemblance to historical pre-expansion fingerprints; it is not a pump probability. Historical event sample is limited to the most recent 1,000 five-minute candles per Bybit market (about 3.5 days). No trade signal is generated.</div></div>
 <h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
 <div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
 </main>
@@ -108,6 +113,17 @@ function drawEquityCurve(points){
  ctx.fillStyle='#91a2bb';ctx.fillText(points[0].date,pad.l,h-18);
  ctx.textAlign='right';ctx.fillText(points[points.length-1].date,w-pad.r,h-18);ctx.textAlign='left';
 }
+async function loadPrePumpRadar(){
+ $('prepumpStatus').textContent='Scanning Bybit 5-minute history and current 50-minute fingerprints. This can take a little while…';
+ $('prepumpRows').innerHTML='<tr><td colspan="9">Scanning markets…</td></tr>';
+ try{
+  const r=await fetch('/api/prepump',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({limit:20})});
+  const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
+  $('prepumpRows').innerHTML=(j.matches||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td><b>'+a.similarity.toFixed(1)+'%</b></td><td>'+a.volume_ratio.toFixed(2)+'x</td><td>'+a.compression.toFixed(1)+'/100</td><td>'+a.higher_lows.toFixed(1)+'/100</td><td>'+a.resistance_pressure.toFixed(1)+'/100</td><td>'+a.examples+'</td><td>'+a.assessment+'</td></tr>').join('')||'<tr><td colspan="9">No qualifying fingerprints found.</td></tr>';
+  $('prepumpStatus').textContent='Scanned '+j.scanned+' markets · historical 40%+ 24h expansion events: '+j.events+' · current matches: '+j.matches.length+'. '+j.message;
+  $('prepumpNote').textContent=j.limitations;
+ }catch(e){$('prepumpStatus').textContent='Pre-pump scan unavailable: '+e.message;$('prepumpRows').innerHTML='<tr><td colspan="9">Scan failed. Main ALTITUDE analysis remains available.</td></tr>';}
+}
 $('run').addEventListener('click',async()=>{
  $('run').disabled=true;$('run').textContent='ANALYSING…';$('status').textContent='Downloading daily candles and calculating market factors. This may take a little while…';
  try{
@@ -131,7 +147,8 @@ $('run').addEventListener('click',async()=>{
   $('accumValidation').textContent=(j.accumulation_validation||[]).map(v=>'Forward '+v.horizon+'D · '+v.windows+' non-overlap windows · selected '+pct(v.selected)+' · basket '+pct(v.basket)+' · excess '+pct(v.excess)+' · positive excess '+v.positive_rate.toFixed(1)+'% · 95% CI '+pct(v.ci_low)+' to '+pct(v.ci_high)).join(' | ')||'Insufficient history for accumulation forward validation.';
   $('radar').innerHTML=(j.radar||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td>'+pct(a.rel7)+'</td><td>'+pct(a.rel14)+'</td><td>'+pct(a.rel30)+'</td><td>'+pct(a.acceleration)+'</td><td>'+pct(a.return90)+'</td><td><b>'+a.score.toFixed(1)+'</b></td></tr>').join('');
   drawEquityCurve(j.equity_curve);
-  $('status').textContent='Backtest complete. '+j.assets.length+' of '+j.asset_count+' configured assets retrieved. Accumulation scores are price/volume proxies, not actual exchange flows or guaranteed predictions.';
+  loadPrePumpRadar();
+  $('status').textContent='Backtest complete. '+j.assets.length+' of '+j.asset_count+' Bybit-discovered assets retrieved. '+(j.universe_source||'')+'. Historical candles: Binance. Accumulation scores are price/volume proxies, not actual exchange flows or guaranteed predictions.'+(j.warnings&&j.warnings.length?' Warnings: '+j.warnings.slice(0,4).join(' | '):'');
  }catch(e){showError(e.message);}
 });
 
@@ -140,10 +157,54 @@ checkHealth();setInterval(checkHealth,30000);
 
 
 def fetch_json(url, timeout=25):
-    request = Request(url, headers={"User-Agent": "ALTITUDE-AI/5.8"})
+    request = Request(url, headers={"User-Agent": "ALTITUDE-AI/7.1"})
     with urlopen(request, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
 
+
+
+STABLE_BASES = {"USDT", "USDC", "BUSD", "DAI", "FDUSD", "TUSD", "USDE", "USDD", "EUR", "BRZ"}
+LEVERAGED_MARKERS = ("2L", "2S", "3L", "3S", "5L", "5S", "UP", "DOWN", "BULL", "BEAR")
+BYBIT_MIN_TURNOVER_USD = 5_000_000.0
+BYBIT_MAX_ASSETS = 40
+BYBIT_CACHE = {"at": 0, "symbols": [], "turnover": {}, "error": None}
+
+def discover_bybit_universe(force=False):
+    """Discover actively trading Bybit linear USDT perpetuals by 24h turnover."""
+    now = time.time()
+    with CACHE_LOCK:
+        if not force and BYBIT_CACHE["symbols"] and now - BYBIT_CACHE["at"] < 900:
+            return list(BYBIT_CACHE["symbols"]), dict(BYBIT_CACHE["turnover"]), BYBIT_CACHE["error"]
+    instruments = fetch_json("https://api.bybit.com/v5/market/instruments-info?category=linear&limit=1000")
+    tickers = fetch_json("https://api.bybit.com/v5/market/tickers?category=linear")
+    if instruments.get("retCode") != 0 or tickers.get("retCode") != 0:
+        raise RuntimeError("Bybit public market API returned an error")
+    eligible = set()
+    for item in instruments.get("result", {}).get("list", []):
+        base = str(item.get("baseCoin", "")).upper()
+        if (item.get("status") == "Trading" and item.get("quoteCoin") == "USDT"
+            and item.get("settleCoin") == "USDT" and item.get("contractType") == "LinearPerpetual"
+            and base and base not in STABLE_BASES and not any(base.endswith(x) for x in LEVERAGED_MARKERS)):
+            eligible.add(base)
+    turnover = {}
+    for item in tickers.get("result", {}).get("list", []):
+        symbol = str(item.get("symbol", ""))
+        if not symbol.endswith("USDT"):
+            continue
+        base = symbol[:-4]
+        if base in eligible:
+            try:
+                value = float(item.get("turnover24h", 0) or 0)
+            except (TypeError, ValueError):
+                value = 0.0
+            if value >= BYBIT_MIN_TURNOVER_USD:
+                turnover[base] = value
+    ranked = sorted(turnover, key=turnover.get, reverse=True)[:BYBIT_MAX_ASSETS]
+    # Keep BTC and ETH available as mandatory market references.
+    symbols = list(dict.fromkeys(["BTC", "ETH"] + ranked))[:BYBIT_MAX_ASSETS]
+    with CACHE_LOCK:
+        BYBIT_CACHE.update({"at": now, "symbols": symbols, "turnover": turnover, "error": None})
+    return symbols, turnover, None
 
 def history(symbol, start_ts, end_ts):
     """Return {unix_seconds: close}; try Binance public data hosts."""
@@ -839,6 +900,91 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
 
 
 
+PREPUMP_CACHE = {"at": 0, "result": None}
+def bybit_klines(symbol, interval="5", limit=1000):
+    """Fetch public Bybit linear candles, oldest first."""
+    url=("https://api.bybit.com/v5/market/kline?category=linear&symbol="
+         + symbol + "USDT&interval=" + interval + "&limit=" + str(limit))
+    data=fetch_json(url, timeout=18)
+    if data.get("retCode") != 0:
+        raise RuntimeError(str(data.get("retMsg", "Bybit kline error")))
+    rows=data.get("result",{}).get("list",[])
+    return sorted([(int(x[0]),float(x[1]),float(x[2]),float(x[3]),float(x[4]),float(x[5])) for x in rows],key=lambda x:x[0])
+
+def _mean(xs): return sum(xs)/len(xs) if xs else 0.0
+def _fingerprint(candles):
+    """Features from the 10 completed five-minute candles immediately before a reference time."""
+    if len(candles)<10: return None
+    w=candles[-10:]; closes=[x[4] for x in w]; highs=[x[2] for x in w]; lows=[x[3] for x in w]; vols=[x[5] for x in w]
+    prev_vol=_mean(vols[:5]); recent_vol=_mean(vols[5:]); vr=recent_vol/max(prev_vol,1e-12)
+    ranges=[(h-l)/max(c,1e-12) for h,l,c in zip(highs,lows,closes)]
+    compression=clamp(100*(1-(max(highs)-min(lows))/max(_mean(closes),1e-12)/0.035))
+    hl=sum(1 for i in range(1,len(lows)) if lows[i]>=lows[i-1])/9*100
+    resistance=sum(1 for h in highs[-5:] if h>=max(highs[:-5] or highs)*0.995)/5*100
+    net=closes[-1]/max(closes[0],1e-12)-1
+    green=sum(1 for x in w if x[4]>x[1])/10*100
+    # Capped/log-scaled volume ratio avoids one extreme print dominating.
+    return {"volume_ratio":vr,"compression":compression,"higher_lows":hl,"resistance_pressure":resistance,
+            "net_change":net,"green_share":green,"range_mean":_mean(ranges)}
+
+def _similarity(a,b):
+    # Distances are bounded feature comparisons, not calibrated probabilities.
+    scales={"volume_ratio":3.0,"compression":100.0,"higher_lows":100.0,"resistance_pressure":100.0,"net_change":0.025,"green_share":100.0,"range_mean":0.025}
+    dist=0.0
+    for k,scale in scales.items():
+        av=max(0.0,min(5.0,a[k])) if k=="volume_ratio" else a[k]
+        bv=max(0.0,min(5.0,b[k])) if k=="volume_ratio" else b[k]
+        dist += min(1.0,abs(av-bv)/scale)
+    return max(0.0,100.0*(1.0-dist/len(scales)))
+
+def build_prepump_radar(limit=20):
+    now=time.time()
+    if PREPUMP_CACHE["result"] and now-PREPUMP_CACHE["at"]<180:
+        return PREPUMP_CACHE["result"]
+    symbols,turnover,error=discover_bybit_universe(force=False)
+    scan=[x for x in symbols if x not in ("BTC","ETH")][:max(5,min(30,int(limit)))]
+    rows=[]; event_count=0; scanned=0; errors=[]
+    for base in scan:
+        try:
+            candles=bybit_klines(base,"5",1000)
+            if len(candles)<300: continue
+            scanned+=1
+            # Detect 24-hour +40% expansions using only completed candles.
+            event_fps=[]
+            lookback=288
+            # Sample at most every 3 candles to limit duplicate overlapping events.
+            for i in range(10,len(candles)-lookback,3):
+                start=candles[i-1][4]
+                future=max(x[2] for x in candles[i:i+lookback])
+                gain=future/max(start,1e-12)-1
+                if gain>=0.40:
+                    fp=_fingerprint(candles[i-10:i])
+                    if fp:
+                        event_fps.append(fp); event_count+=1
+            current=_fingerprint(candles[-10:])
+            if not current: continue
+            sims=sorted((_similarity(current,x) for x in event_fps),reverse=True)
+            # Similarity is only meaningful where at least one historical event exists.
+            similarity=sims[0] if sims else 0.0
+            if not sims: continue
+            assessment=("HIGH PATTERN RESEMBLANCE" if similarity>=80 else "MODERATE RESEMBLANCE" if similarity>=65 else "WEAK RESEMBLANCE")
+            # Avoid describing a match as bullish when the 50-minute price move is already extended.
+            if current["net_change"]>0.035: assessment += " · ALREADY EXTENDED"
+            rows.append({"symbol":base,"similarity":similarity,"volume_ratio":current["volume_ratio"],
+                         "compression":current["compression"],"higher_lows":current["higher_lows"],
+                         "resistance_pressure":current["resistance_pressure"],"examples":len(sims),"assessment":assessment})
+        except Exception as exc:
+            errors.append(base+": "+str(exc))
+        time.sleep(0.08)
+    rows.sort(key=lambda x:(x["similarity"],x["volume_ratio"]),reverse=True)
+    result={"scanned":scanned,"events":event_count,"matches":rows[:15],
+            "message":"Pattern matches are research candidates only; verify liquidity and price structure manually.",
+            "limitations":"Historical events are detected from the latest 1,000 five-minute Bybit candles per asset (roughly 3.5 days), so this is an initial sample, not a comprehensive multi-year pump database. A 40% move is measured as maximum high within the next 24 hours from the pre-event close; overlapping event windows may occur. Similarity is not a calibrated probability. This scan uses completed candles and no future data for current matches.",
+            "warnings":errors[:8]}
+    PREPUMP_CACHE.update({"at":now,"result":result})
+    return result
+
+
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, status, payload):
         body = json.dumps(payload).encode("utf-8")
@@ -860,12 +1006,23 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         elif path == "/api/health":
-            self.send_json(200, {"service": APP_NAME + " backend", "status": "ok", "modules": ["ALTITUDE AI 7.0", "Expanded liquid-asset research universe"]})
+            self.send_json(200, {"service": APP_NAME + " backend", "status": "ok", "modules": ["ALTITUDE AI 7.2", "Bybit USDT perpetual discovery", "Early accumulation and capital rotation", "Pre-pump behaviour radar"]})
         else:
             self.send_json(404, {"error": "Not found"})
 
     def do_POST(self):
-        if urlparse(self.path).path != "/api/backtest":
+        route = urlparse(self.path).path
+        if route == "/api/prepump":
+            try:
+                length=int(self.headers.get("Content-Length","0"))
+                if length>10000: raise ValueError("Request too large")
+                body=self.rfile.read(length) if length else b"{}"
+                options=json.loads(body.decode("utf-8"))
+                self.send_json(200, build_prepump_radar(options.get("limit",20)))
+            except Exception as exc:
+                self.send_json(400,{"error":str(exc)})
+            return
+        if route != "/api/backtest":
             self.send_json(404, {"error": "Not found"})
             return
         try:
@@ -884,11 +1041,19 @@ class Handler(BaseHTTPRequestHandler):
             end_ts = int(datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
             start_ts = end_ts - days * 86400
             price_data, errors = {}, []
-            for symbol in ASSETS:
+            try:
+                selected_assets, bybit_turnover, bybit_error = discover_bybit_universe(force=True)
+                universe_source = "Bybit live USDT perpetuals; 24h turnover >= $5M"
+            except Exception as exc:
+                selected_assets, bybit_turnover = list(ASSETS), {}
+                bybit_error = str(exc)
+                universe_source = "STATIC FALLBACK — Bybit discovery unavailable"
+                errors.append("Bybit discovery: " + bybit_error)
+            for symbol in selected_assets:
                 try:
                     price_data[symbol] = history(symbol, start_ts, end_ts)
                 except Exception as exc:
-                    errors.append(f"{symbol}: {exc}")
+                    errors.append(f"{symbol}: historical Binance candles unavailable ({exc})")
 
             if len(price_data) < 8:
                 detail = " | ".join(errors[:8])
@@ -899,9 +1064,11 @@ class Handler(BaseHTTPRequestHandler):
                 raise RuntimeError("BTC and ETH history are required. " + " | ".join(errors[:6]))
 
             result = calculate_model(price_data, entry, exit_score)
-            result["asset_count"] = len(ASSETS)
-            if errors:
-                result["warnings"] = errors
+            result["asset_count"] = len(selected_assets)
+            result["universe_source"] = universe_source
+            result["bybit_min_turnover_usd"] = BYBIT_MIN_TURNOVER_USD
+            result["bybit_turnover"] = {k: bybit_turnover.get(k, 0) for k in price_data}
+            result["warnings"] = errors
             self.send_json(200, result)
         except Exception as exc:
             self.send_json(400, {"error": str(exc)})
