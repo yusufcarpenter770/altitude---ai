@@ -871,6 +871,44 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
             "end":datetime.fromtimestamp(common_dates[-1],timezone.utc).date().isoformat()}
 
 
+def alchemy_eth_health():
+    """Verify the Alchemy Ethereum endpoint without exposing the API key."""
+    api_key = os.environ.get("ALCHEMY_API_KEY", "").strip()
+    if not api_key:
+        return {"connected": False, "status": "NOT CONFIGURED",
+                "message": "ALCHEMY_API_KEY is missing from the service environment."}
+    endpoint = "https://eth-mainnet.g.alchemy.com/v2/" + api_key
+    payload = json.dumps({"jsonrpc": "2.0", "id": 1,
+                          "method": "eth_blockNumber", "params": []}).encode("utf-8")
+    request = Request(endpoint, data=payload, headers={
+        "Content-Type": "application/json",
+        "User-Agent": "ALTITUDE-WHALE-WATCH/1.0"
+    }, method="POST")
+    try:
+        with urlopen(request, timeout=12) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if result.get("error"):
+            message = result["error"].get("message", "Alchemy JSON-RPC error")
+            return {"connected": False, "status": "API ERROR", "message": message[:240]}
+        block_hex = result.get("result")
+        if not isinstance(block_hex, str) or not block_hex.startswith("0x"):
+            return {"connected": False, "status": "INVALID RESPONSE",
+                    "message": "Alchemy returned an unexpected block-number response."}
+        return {"connected": True, "status": "CONNECTED",
+                "network": "Ethereum Mainnet", "latest_block": int(block_hex, 16),
+                "checked_at": datetime.now(timezone.utc).isoformat(),
+                "message": "Alchemy API authentication and Ethereum JSON-RPC are responding."}
+    except HTTPError as exc:
+        return {"connected": False, "status": "HTTP ERROR",
+                "message": f"Alchemy returned HTTP {exc.code}. Check the key and app network."}
+    except (URLError, TimeoutError) as exc:
+        return {"connected": False, "status": "NETWORK ERROR",
+                "message": f"Could not reach Alchemy: {str(exc)[:180]}"}
+    except Exception as exc:
+        return {"connected": False, "status": "CHECK FAILED",
+                "message": f"Alchemy check failed: {str(exc)[:180]}"}
+
+
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, status, payload):
         body = json.dumps(payload).encode("utf-8")
@@ -892,20 +930,22 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         elif path == "/api/whales":
-            # Honest first-stage status: no wallet is called predictive without an event history.
-            # Provider adapters and a validated wallet-event store are required before live alerts.
-            configured = bool(os.environ.get("WHALE_DATA_PROVIDER"))
-            provider = os.environ.get("WHALE_DATA_PROVIDER", "not configured")
+            # Stage 1: verify real Alchemy connectivity. This does not claim wallet discovery.
+            alchemy = alchemy_eth_health()
             self.send_json(200, {
                 "module": "ALTITUDE WHALE WATCH",
-                "status_label": "SETUP NEEDED" if not configured else "PROVIDER SET",
-                "status_note": provider if configured else "No on-chain provider configured",
+                "status_label": "ALCHEMY CONNECTED" if alchemy["connected"] else alchemy["status"],
+                "status_note": (f"{alchemy.get('network')} · latest block {alchemy.get('latest_block'):,}"
+                                if alchemy["connected"] else alchemy["message"]),
                 "tracked_wallets": 0,
                 "qualified_wallets": 0,
                 "live_alerts": 0,
                 "rows": [],
-                "message": ("Provider is named, but wallet discovery and historical validation must be completed before signals are enabled." if configured else "The Whale Watch interface is installed, but no on-chain data provider or verified wallet-history database is connected yet. No whale alerts are being fabricated."),
-                "empty_reason": "No verified wallet events. Connect a supported on-chain data provider and build the 12-month event history before ranking wallets."
+                "provider": "Alchemy",
+                "provider_check": alchemy,
+                "message": ("Alchemy authentication succeeded. This is the provider connectivity test only; no whale wallets or transaction alerts have been discovered yet."
+                            if alchemy["connected"] else "Alchemy is not connected yet. Check the Render environment variable and Alchemy Ethereum Mainnet application."),
+                "empty_reason": "No verified wallet events yet. Next: add monitored wallet discovery and historical transaction ingestion before calculating wallet rankings."
             })
         elif path == "/api/health":
             self.send_json(200, {"service": APP_NAME + " backend", "status": "ok", "modules": ["ALTITUDE AI 6.3", "WHALE WATCH"]})
