@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ALTITUDE AI 6.3 + WHALE WATCH — preserved leadership dashboard with separate whale module
+ALTITUDE AI 7.0 — expanded-universe accumulation and rotation research dashboard
 Runs on Render with: python altitude_ai_5_single_file-2.py
 Uses public Binance daily candles; no API key is required for public market data.
 """
@@ -16,10 +16,15 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-APP_NAME = "ALTITUDE AI 6.3"
+APP_NAME = "ALTITUDE AI 7.0"
 PORT = int(os.environ.get("PORT", "10000"))
-ASSETS = ["BTC", "ETH", "BNB", "XRP", "SOL", "ADA",
-          "DOGE", "TRX", "AVAX", "LINK", "DOT", "LTC"]
+# Expanded liquid research universe. Binance public daily candles remain the
+# historical data source; Bybit tradability is a separate execution filter.
+ASSETS = [
+    "BTC", "ETH", "BNB", "XRP", "SOL", "ADA", "DOGE", "TRX", "AVAX", "LINK",
+    "DOT", "LTC", "BCH", "NEAR", "ATOM", "UNI", "ETC", "FIL", "APT", "OP",
+    "ARB", "INJ", "SUI", "SEI", "TIA", "RENDER", "AAVE", "XLM", "ICP", "FET"
+]
 DATA_HOSTS = [
     "https://data-api.binance.vision",
     "https://api.binance.com",
@@ -33,35 +38,26 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ALTITUDE AI 6.3</title>
+<title>ALTITUDE AI 7.0</title>
 <style>
-:root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--line:#26364e;--muted:#91a2bb;--text:#edf4ff;--cyan:#55d6e8;--green:#42d392;--red:#ff7185}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#142b43 0,transparent 36%),var(--bg);color:var(--text);font:15px system-ui,Arial}
-main{max-width:1100px;margin:auto;padding:24px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.brand{font-size:25px;font-weight:800;letter-spacing:1px}.brand span{color:var(--cyan)}.tag{color:var(--muted);font-size:12px;margin-top:4px}
-.badge{border:1px solid var(--line);padding:8px 12px;border-radius:30px;color:var(--muted);font-size:12px}
-.hero{margin:24px 0;padding:24px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#14253b,#101a2a)}
-h1{font-size:clamp(25px,5vw,40px);margin:0 0 8px}.hero p{color:var(--muted);max-width:700px;line-height:1.6;margin:0}
-.controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:20px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
-select{background:#0b1422;color:var(--text);border:1px solid var(--line);padding:12px;border-radius:10px;min-width:145px}
-button{background:var(--cyan);color:#06121b;border:0;border-radius:10px;padding:13px 20px;font-weight:800;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}.status{margin-top:14px;color:var(--muted);white-space:pre-wrap;line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}
-.label{font-size:12px;color:var(--muted)}.value{font-size:25px;font-weight:800;margin-top:8px;overflow-wrap:anywhere}.sub{font-size:12px;color:var(--muted);margin-top:5px}
-.section{font-size:17px;margin:25px 0 12px}.wide{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
-.bar{height:12px;background:#25344a;border-radius:20px;overflow:hidden;margin:14px 0}.bar>i{display:block;height:100%;width:0;background:var(--cyan)}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
-.positive{color:var(--green)}.negative{color:var(--red)}.foot{color:var(--muted);font-size:12px;line-height:1.6;margin-top:25px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-template-columns:1fr}.value{font-size:21px}}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364a;--muted:#9aabc0;--text:#eef4fb;--accent:#63d8e6;--green:#48d597;--red:#ff7889}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial}
+main{max-width:980px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;font-weight:800;letter-spacing:.4px}.brand span{color:var(--accent)}.tag{color:var(--muted);font-size:11px;letter-spacing:.7px;margin-top:2px}.badge{border:1px solid var(--line);padding:6px 10px;border-radius:8px;color:var(--muted);font-size:11px}
+.hero{margin:18px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}h1{font-size:clamp(23px,4vw,32px);margin:0 0 5px}.hero p{color:var(--muted);max-width:680px;margin:0;font-size:13px}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-top:18px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px;letter-spacing:.4px}select{width:100%;background:#0b1422;color:var(--text);border:1px solid var(--line);padding:11px;border-radius:9px}
+button{background:var(--accent);color:#07131b;border:0;border-radius:9px;padding:12px 17px;font-weight:750;cursor:pointer;min-height:42px}button:disabled{opacity:.55;cursor:wait}.status{margin-top:12px;color:var(--muted);white-space:pre-wrap;line-height:1.5;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.label{font-size:11px;color:var(--muted);letter-spacing:.35px}.value{font-size:24px;font-weight:800;margin-top:5px;overflow-wrap:anywhere}.sub{font-size:11px;color:var(--muted);margin-top:5px}.section{font-size:16px;margin:22px 0 9px}.wide{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bar{height:8px;background:#25344a;border-radius:20px;overflow:hidden;margin:10px 0}.bar>i{display:block;height:100%;width:0;background:var(--accent)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}td,th{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}.positive{color:var(--green)}.negative{color:var(--red)}.foot{color:var(--muted);font-size:11px;line-height:1.6;margin-top:22px}
+details{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:#0e1827;overflow:hidden}summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:13px;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';float:right;color:var(--accent)}details[open]>summary:after{content:'−'}details .inside{padding:0 14px 14px}details .section{margin-top:18px}
+@media(max-width:700px){main{padding:16px 12px 36px}.controls{grid-template-columns:1fr 1fr}.controls button{grid-column:1/-1;width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-template-columns:1fr}.value{font-size:21px}.hero{padding:16px}}
 </style>
 </head>
 <body><main>
-<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 6.3</div><div class="tag">CRYPTO MARKET REGIME & ROTATION RESEARCH</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
-<div class="controls" style="margin-top:12px"><a href="#legacy63" style="color:var(--cyan)">ALTITUDE 6.3</a><span class="sub">·</span><a href="#whalewatch" style="color:var(--cyan)">WHALE WATCH</a></div>
-<section class="hero"><h1>Read the market climate.</h1><p>Early accumulation research: volume confirmation, price compression, higher-low structure and improving BTC-adjusted strength. New signals are tested forward; the proven 5.3 execution engine stays isolated as the control.</p>
-<div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">FETCH DATA & RUN BACKTEST</button></div>
-<div class="status" id="status">Ready. Run the backtest to download historical daily prices.</div></section>
+<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 7.0</div><div class="tag">EARLY ACCUMULATION & CAPITAL ROTATION INTELLIGENCE</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
+<section class="hero"><h1>Find the strongest early setups.</h1><p>Expanded liquid-asset research universe · early accumulation detection · BTC-relative strength. Run analysis to refresh the rankings.</p>
+<div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">RUN MARKET ANALYSIS</button></div>
+<div class="status" id="status">Ready when you are. Run market analysis to load the latest data and rankings.</div></section>
 <div class="grid">
 <div class="card"><div class="label">CURRENT MARKET HEALTH</div><div class="value" id="score">—</div><div class="sub" id="regime">Awaiting data</div></div>
 <div class="card"><div class="label">STRATEGY RETURN</div><div class="value" id="ret">—</div><div class="sub">After estimated fees · 5.3 control execution retained</div></div>
@@ -72,44 +68,27 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="card"><div class="label">MARKET FACTOR CONTRIBUTION</div><div id="factors" class="status">No analysis yet.</div></div>
 <div class="card"><div class="label">BACKTEST SUMMARY</div><table><tbody id="summary"><tr><td>Benchmark return</td><td>—</td></tr><tr><td>Exposure</td><td>—</td></tr><tr><td>Assets retrieved</td><td>—</td></tr><tr><td>Data window</td><td>—</td></tr></tbody></table></div>
 </div>
-<h2 class="section">Strategy equity curve</h2>
+<details><summary>Advanced performance & validation</summary><div class="inside"><h2 class="section">Strategy equity curve</h2>
 <div class="card" style="padding:14px">
   <div class="label">GROWTH OF $1 — STRATEGY VS BUY-AND-HOLD BASKET</div>
   <canvas id="equityChart" height="260" style="display:block;width:100%;height:260px;margin-top:12px"></canvas>
-  <div class="sub">Daily simulated portfolio value, starting at $1.00. This is historical research, not a forecast.</div>
+  <div class="sub">Daily simulated portfolio value, starting at $1.00. This is historical research, not a forecast. Historical candles: Binance public market data; confirm Bybit contract availability before trading.</div>
 </div>
-<h2 class="section">Strategy comparison</h2><div class="card"><div class="label">SAME ASSETS, DATES, FEES AND ENTRY/EXIT THRESHOLDS</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Run backtest to compare models.</td></tr></tbody></table><div class="sub">Historical model comparison. 6.0 leadership research is diagnostic only; the 5.3 execution engine remains unchanged.</div></div><h2 class="section">Out-of-sample validation</h2><div class="card"><div class="label">FINAL 25% OF HISTORY — CHRONOLOGICAL HOLDOUT</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="oos"><tr><td colspan="5">Run backtest to validate.</td></tr></tbody></table><div class="sub" id="oosNote">Fixed rules; historical holdout is not a forecast.</div><div class="sub" id="wfNote">Walk-forward checks will appear after analysis.</div></div><h2 class="section">Capital rotation intelligence</h2><div class="card"><div id="rotationState" class="status">Awaiting data.</div></div><h2 class="section">Capital rotation leaderboard</h2>
-<div class="card"><div class="label">30-DAY ALTCOIN PERFORMANCE — 10 ALTCOINS (EXCLUDES BTC AND ETH)</div><table><thead><tr><th>Rank</th><th>Asset</th><th>30D return</th><th>vs BTC</th><th>RSI (14)</th><th>Trend</th></tr></thead><tbody id="rotation"><tr><td colspan="6">Run backtest to rank assets.</td></tr></tbody></table></div>
+<h2 class="section">Strategy comparison</h2><div class="card"><div class="label">SAME ASSETS, DATES, FEES AND ENTRY/EXIT THRESHOLDS</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Run backtest to compare models.</td></tr></tbody></table><div class="sub">Historical model comparison. 6.0 leadership research is diagnostic only; the 5.3 execution engine remains unchanged.</div></div><h2 class="section">Out-of-sample validation</h2><div class="card"><div class="label">FINAL 25% OF HISTORY — CHRONOLOGICAL HOLDOUT</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="oos"><tr><td colspan="5">Run backtest to validate.</td></tr></tbody></table><div class="sub" id="oosNote">Fixed rules; historical holdout is not a forecast.</div><div class="sub" id="wfNote">Walk-forward checks will appear after analysis.</div></div></div></details><h2 class="section">Capital rotation intelligence</h2><div class="card"><div id="rotationState" class="status">Awaiting data.</div></div><h2 class="section">Capital rotation leaderboard</h2>
+<div class="card"><div class="label">30-DAY ALTCOIN PERFORMANCE — EXPANDED ALTCOIN UNIVERSE (EXCLUDES BTC AND ETH)</div><table><thead><tr><th>Rank</th><th>Asset</th><th>30D return</th><th>vs BTC</th><th>RSI (14)</th><th>Trend</th></tr></thead><tbody id="rotation"><tr><td colspan="6">Run backtest to rank assets.</td></tr></tbody></table></div>
 <h2 class="section">ALTCOIN LEADERSHIP INTELLIGENCE</h2>
 <div class="card"><div class="label">LEADERSHIP SCORE — RELATIVE STRENGTH, ABSOLUTE RETURN, PERSISTENCE, MOMENTUM AND TREND</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Stage</th><th>Leadership</th><th>30D return</th><th>vs BTC</th><th>BTC dependency</th></tr></thead><tbody id="leaders"><tr><td colspan="7">Run backtest to identify leaders.</td></tr></tbody></table><div class="sub">BTC dependency is a rolling 60-day daily-return correlation, not proof of causation or actual capital flows.</div></div>
-<h2 class="section">Early-leader historical validation</h2><div class="card"><div class="label">NO-LOOKAHEAD TEST — LEADERS SELECTED USING PAST DATA, THEN MEASURED OVER THE FOLLOWING 30 DAYS</div><div id="leaderValidation" class="status">Run backtest to validate early leaders.</div></div>
+<details><summary>Research validation & extra indicators</summary><div class="inside"><h2 class="section">Early-leader historical validation</h2><div class="card"><div class="label">NO-LOOKAHEAD TEST — LEADERS SELECTED USING PAST DATA, THEN MEASURED OVER THE FOLLOWING 30 DAYS</div><div id="leaderValidation" class="status">Run backtest to validate early leaders.</div></div>
 <h2 class="section">ALTITUDE 6.0 — predictive edge laboratory</h2><div class="card"><div class="label">MULTI-HORIZON FORWARD TESTS · SELECTED TOP-3 VS EQUAL-WEIGHT ALT BASKET VS SIMPLE 30D MOMENTUM BASELINE</div><div id="predictiveValidation" class="status">Run backtest to test whether leadership signals actually predict future relative performance.</div><div class="sub">Each signal uses only information available on that date. Forward windows overlap, so observations are not independent. No signal is promoted into the trading engine unless it consistently beats both baselines out of sample.</div></div>
-<h2 class="section" id="legacy63">ALTITUDE 6.3 — accumulation confirmation radar</h2><div class="card"><div class="label">VOLUME CONFIRMATION · COMPRESSION · HIGHER LOWS · BTC-ADJUSTED STRENGTH</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Score</th><th>Volume ratio</th><th>Compression</th><th>Higher lows</th><th>Relative trend</th><th>Assessment</th></tr></thead><tbody id="accumulation"><tr><td colspan="8">Run backtest to calculate accumulation evidence.</td></tr></tbody></table><div class="sub">Volume ratio compares recent 20-day average quote-volume proxy with the preceding 20 days. Binance candle volume is base-asset volume, so this is a relative activity proxy, not verified dollar flow.</div><div class="status" id="accumValidation">Forward validation will appear after analysis.</div></div><h2 class="section">Multi-horizon leadership radar</h2><div class="card"><table><thead><tr><th>Rank</th><th>Asset</th><th>7D vs BTC</th><th>14D vs BTC</th><th>30D vs BTC</th><th>Acceleration</th><th>90D return</th><th>6.0 score</th></tr></thead><tbody id="radar"><tr><td colspan="8">Run backtest to calculate multi-horizon leadership.</td></tr></tbody></table><div class="sub">Acceleration compares recent 14-day relative performance with the preceding 14 days. A high score is a research ranking, not a forecast.</div></div>
+</div></details><h2 class="section" id="legacy63">ALTITUDE 7.0 — accumulation radar</h2><div class="card"><div class="label">VOLUME CONFIRMATION · COMPRESSION · HIGHER LOWS · BTC-ADJUSTED STRENGTH</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Score</th><th>Volume ratio</th><th>Compression</th><th>Higher lows</th><th>Relative trend</th><th>Assessment</th></tr></thead><tbody id="accumulation"><tr><td colspan="8">Run backtest to calculate accumulation evidence.</td></tr></tbody></table><div class="sub">Volume ratio compares recent 20-day average quote-volume proxy with the preceding 20 days. Binance candle volume is base-asset volume, so this is a relative activity proxy, not verified dollar flow. Bybit listing and liquidity checks are not yet connected.</div><div class="status" id="accumValidation">Forward validation will appear after analysis.</div></div><h2 class="section">Multi-horizon leadership radar</h2><div class="card"><table><thead><tr><th>Rank</th><th>Asset</th><th>7D vs BTC</th><th>14D vs BTC</th><th>30D vs BTC</th><th>Acceleration</th><th>90D return</th><th>6.0 score</th></tr></thead><tbody id="radar"><tr><td colspan="8">Run backtest to calculate multi-horizon leadership.</td></tr></tbody></table><div class="sub">Acceleration compares recent 14-day relative performance with the preceding 14 days. A high score is a research ranking, not a forecast.</div></div>
 <h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
 <div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
 </main>
-<section id="whalewatch">
-<h2 class="section">ALTITUDE WHALE WATCH — 24/48H EARLY ALERTS</h2>
-<div class="card">
- <div class="label">A SEPARATE RESEARCH MODULE — ALTITUDE 6.3 ABOVE REMAINS UNCHANGED</div>
- <p style="line-height:1.6;color:var(--muted);margin:10px 0">Goal: learn which identified wallets have repeatedly accumulated tokens before meaningful price expansion, then alert when those wallets accumulate again. This panel will never label a wallet predictive until its history has enough verified events.</p>
- <div class="grid" style="margin-top:12px">
-  <div class="card"><div class="label">TRACKED WALLETS</div><div class="value" id="wwCount">—</div><div class="sub">Verified identities only</div></div>
-  <div class="card"><div class="label">QUALIFIED WALLETS</div><div class="value" id="wwQualified">—</div><div class="sub">Passed historical testing</div></div>
-  <div class="card"><div class="label">LIVE ALERTS</div><div class="value" id="wwAlerts">—</div><div class="sub">Confirmed accumulation events</div></div>
-  <div class="card"><div class="label">DATA STATUS</div><div class="value" id="wwStatus" style="font-size:18px">CHECKING</div><div class="sub" id="wwStatusNote">Checking provider configuration</div></div>
- </div>
- <h3 class="section" style="margin-top:18px">Recent whale signals</h3>
- <div class="status" id="wwMessage">Checking whether an on-chain data provider and tracked-wallet history are configured…</div>
- <table><thead><tr><th>Wallet</th><th>Network</th><th>Token</th><th>Activity</th><th>24h hit rate</th><th>48h hit rate</th><th>Reputation</th></tr></thead><tbody id="wwRows"><tr><td colspan="7">No verified whale records loaded.</td></tr></tbody></table>
- <div class="sub" style="margin-top:12px">Important: a wallet transfer is not automatically a purchase. Exchange hot wallets, bridges, treasury movements and internal transfers must be excluded. No live or historical whale feed is claimed until a supported provider is connected and validated.</div>
- <button id="wwRefresh" type="button" style="margin-top:14px">REFRESH WHALE WATCH</button>
-</div></section>
 <script>
 const $=id=>document.getElementById(id);
 async function checkHealth(){try{const r=await fetch('/api/health',{cache:'no-store'});const j=await r.json();$('health').textContent=j.status==='ok'?'BACKEND ONLINE':'BACKEND ISSUE';}catch(e){$('health').textContent='BACKEND OFFLINE';}}
 function pct(v){return (v>=0?'+':'')+(v*100).toFixed(2)+'%'}
-function showError(msg){$('status').textContent='Backtest failed: '+msg;$('run').disabled=false;$('run').textContent='FETCH DATA & RUN BACKTEST';}
+function showError(msg){$('status').textContent='Backtest failed: '+msg;$('run').disabled=false;$('run').textContent='RUN MARKET ANALYSIS';}
 function drawEquityCurve(points){
  const canvas=$('equityChart'); if(!canvas||!points||!points.length)return;
  const dpr=window.devicePixelRatio||1, w=Math.max(300,canvas.clientWidth), h=260;
@@ -152,23 +131,11 @@ $('run').addEventListener('click',async()=>{
   $('accumValidation').textContent=(j.accumulation_validation||[]).map(v=>'Forward '+v.horizon+'D · '+v.windows+' non-overlap windows · selected '+pct(v.selected)+' · basket '+pct(v.basket)+' · excess '+pct(v.excess)+' · positive excess '+v.positive_rate.toFixed(1)+'% · 95% CI '+pct(v.ci_low)+' to '+pct(v.ci_high)).join(' | ')||'Insufficient history for accumulation forward validation.';
   $('radar').innerHTML=(j.radar||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td>'+pct(a.rel7)+'</td><td>'+pct(a.rel14)+'</td><td>'+pct(a.rel30)+'</td><td>'+pct(a.acceleration)+'</td><td>'+pct(a.return90)+'</td><td><b>'+a.score.toFixed(1)+'</b></td></tr>').join('');
   drawEquityCurve(j.equity_curve);
-  $('status').textContent='Backtest complete. '+j.assets.length+' assets retrieved. ALTITUDE AI 6.3 accumulation scores are price/volume proxies, not actual exchange flows or predictions.';
+  $('status').textContent='Backtest complete. '+j.assets.length+' of '+j.asset_count+' configured assets retrieved. Accumulation scores are price/volume proxies, not actual exchange flows or guaranteed predictions.';
  }catch(e){showError(e.message);}
 });
 
-async function refreshWhaleWatch(){
- const btn=$('wwRefresh'); if(btn){btn.disabled=true;btn.textContent='CHECKING…';}
- try{
-  const r=await fetch('/api/whales'); const j=await r.json(); if(!r.ok)throw new Error(j.error||'Whale service unavailable');
-  $('wwCount').textContent=j.tracked_wallets; $('wwQualified').textContent=j.qualified_wallets; $('wwAlerts').textContent=j.live_alerts;
-  $('wwStatus').textContent=j.status_label; $('wwStatusNote').textContent=j.status_note; $('wwMessage').textContent=j.message;
-  $('wwRows').innerHTML=(j.rows||[]).map(w=>'<tr><td>'+w.wallet+'</td><td>'+w.network+'</td><td>'+w.token+'</td><td>'+w.activity+'</td><td>'+w.hit24+'</td><td>'+w.hit48+'</td><td>'+w.reputation+'</td></tr>').join('')||'<tr><td colspan="7">'+(j.empty_reason||'No verified signals yet.')+'</td></tr>';
- }catch(e){$('wwStatus').textContent='OFFLINE';$('wwStatusNote').textContent='Whale data unavailable';$('wwMessage').textContent=e.message;}
- finally{if(btn){btn.disabled=false;btn.textContent='REFRESH WHALE WATCH';}}
-}
-$('wwRefresh').addEventListener('click',refreshWhaleWatch);
-
-checkHealth();setInterval(checkHealth,30000);refreshWhaleWatch();setInterval(refreshWhaleWatch,60000);
+checkHealth();setInterval(checkHealth,30000);
 </script></body></html>"""
 
 
@@ -863,50 +830,13 @@ def calculate_model(price_data, entry_score, exit_score, fee=0.001):
     return {"current":current,"metrics":metrics,"comparison":comparison,"oos":oos_rows,"oos_note":oos_note,
             "walk_forward":wf_rows,"false_breakout":false_breakout_flags[-1],"adaptive_thresholds":adaptive_thresholds[-1],
             "btc_regime":btc_regimes[-1],"relative_breadth":rb,"absolute_breadth":ab,"relative_persistence_14d":relative_persistence14[-1],"rotation_quality":rq,"rotation_state":rotation_state,"rotation_stage":rotation_stages[-1],
-            "market_health_score":latest_health,"market_regime":market_regime,"execution_model":"5.3 rotation-aware control (retained in 6.0)",
+            "market_health_score":latest_health,"market_regime":market_regime,"execution_model":"5.3 rotation-aware control (unchanged benchmark)",
             "leaders":leaders,"leader_validation":leader_validation,"radar":radar,"predictive_validation":predictive_validation,
             "accumulation":accumulation,"accumulation_validation":accumulation_validation,
             "assets":latest_assets,"rotation":latest_rotation,"equity_curve":equity_curve,"asset_count":len(ASSETS),
             "start":datetime.fromtimestamp(common_dates[0],timezone.utc).date().isoformat(),
             "end":datetime.fromtimestamp(common_dates[-1],timezone.utc).date().isoformat()}
 
-
-def alchemy_eth_health():
-    """Verify the Alchemy Ethereum endpoint without exposing the API key."""
-    api_key = os.environ.get("ALCHEMY_API_KEY", "").strip()
-    if not api_key:
-        return {"connected": False, "status": "NOT CONFIGURED",
-                "message": "ALCHEMY_API_KEY is missing from the service environment."}
-    endpoint = "https://eth-mainnet.g.alchemy.com/v2/" + api_key
-    payload = json.dumps({"jsonrpc": "2.0", "id": 1,
-                          "method": "eth_blockNumber", "params": []}).encode("utf-8")
-    request = Request(endpoint, data=payload, headers={
-        "Content-Type": "application/json",
-        "User-Agent": "ALTITUDE-WHALE-WATCH/1.0"
-    }, method="POST")
-    try:
-        with urlopen(request, timeout=12) as response:
-            result = json.loads(response.read().decode("utf-8"))
-        if result.get("error"):
-            message = result["error"].get("message", "Alchemy JSON-RPC error")
-            return {"connected": False, "status": "API ERROR", "message": message[:240]}
-        block_hex = result.get("result")
-        if not isinstance(block_hex, str) or not block_hex.startswith("0x"):
-            return {"connected": False, "status": "INVALID RESPONSE",
-                    "message": "Alchemy returned an unexpected block-number response."}
-        return {"connected": True, "status": "CONNECTED",
-                "network": "Ethereum Mainnet", "latest_block": int(block_hex, 16),
-                "checked_at": datetime.now(timezone.utc).isoformat(),
-                "message": "Alchemy API authentication and Ethereum JSON-RPC are responding."}
-    except HTTPError as exc:
-        return {"connected": False, "status": "HTTP ERROR",
-                "message": f"Alchemy returned HTTP {exc.code}. Check the key and app network."}
-    except (URLError, TimeoutError) as exc:
-        return {"connected": False, "status": "NETWORK ERROR",
-                "message": f"Could not reach Alchemy: {str(exc)[:180]}"}
-    except Exception as exc:
-        return {"connected": False, "status": "CHECK FAILED",
-                "message": f"Alchemy check failed: {str(exc)[:180]}"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -929,26 +859,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
-        elif path == "/api/whales":
-            # Stage 1: verify real Alchemy connectivity. This does not claim wallet discovery.
-            alchemy = alchemy_eth_health()
-            self.send_json(200, {
-                "module": "ALTITUDE WHALE WATCH",
-                "status_label": "ALCHEMY CONNECTED" if alchemy["connected"] else alchemy["status"],
-                "status_note": (f"{alchemy.get('network')} · latest block {alchemy.get('latest_block'):,}"
-                                if alchemy["connected"] else alchemy["message"]),
-                "tracked_wallets": 0,
-                "qualified_wallets": 0,
-                "live_alerts": 0,
-                "rows": [],
-                "provider": "Alchemy",
-                "provider_check": alchemy,
-                "message": ("Alchemy authentication succeeded. This is the provider connectivity test only; no whale wallets or transaction alerts have been discovered yet."
-                            if alchemy["connected"] else "Alchemy is not connected yet. Check the Render environment variable and Alchemy Ethereum Mainnet application."),
-                "empty_reason": "No verified wallet events yet. Next: add monitored wallet discovery and historical transaction ingestion before calculating wallet rankings."
-            })
         elif path == "/api/health":
-            self.send_json(200, {"service": APP_NAME + " backend", "status": "ok", "modules": ["ALTITUDE AI 6.3", "WHALE WATCH"]})
+            self.send_json(200, {"service": APP_NAME + " backend", "status": "ok", "modules": ["ALTITUDE AI 7.0", "Expanded liquid-asset research universe"]})
         else:
             self.send_json(404, {"error": "Not found"})
 
