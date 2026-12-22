@@ -102,6 +102,7 @@ details{margin:14px 0;border:1px solid var(--line);border-radius:12px;background
 <div class="status" id="divStatus">Not scanned yet. Scan all discovered coins across 15 timeframes.</div>
 <div class="table-wrap"><table style="min-width:900px"><thead id="divHead"><tr><th>Coin</th><th>1m</th><th>3m</th><th>5m</th><th>15m</th><th>30m</th><th>1h</th><th>2h</th><th>4h</th><th>6h</th><th>8h</th><th>12h</th><th>1D</th><th>3D</th><th>1W</th><th>1M</th><th>Confirmed TFs</th></tr></thead><tbody id="divRows"><tr><td colspan="17">Waiting for scan.</td></tr></tbody></table></div>
 <div class="sub" id="divNote">Regular bullish divergence: price forms a lower confirmed swing low while RSI or MACD histogram forms a higher low. Pivot confirmation requires three candles on the right, so signals are delayed by design and do not repaint. This is a research signal, not a trade instruction.</div>
+<div class="label" style="margin-top:18px">DIVERGENCE STAGE CLASSIFICATION</div><div class="table-wrap"><table style="min-width:720px"><thead><tr><th>Coin</th><th>Timeframe</th><th>Stage</th><th>Momentum</th><th>Higher low</th><th>Volume ratio</th><th>Price trend</th><th>Price vs SMA20</th></tr></thead><tbody id="divStages"><tr><td colspan="8">Run divergence scan to classify signals.</td></tr></tbody></table></div>
 </div>
 <h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
 <div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
@@ -160,6 +161,8 @@ async function loadPrePumpRadar(){
 function renderDivergence(j){
  const tf=j.timeframes||[]; const rows=(j.rows||[]).filter(a=>!$('onlyBullish').checked||a.count>0);
  $('divRows').innerHTML=rows.map(a=>'<tr><td><b>'+a.symbol+'</b></td>'+tf.map(t=>{const x=a.timeframes[t];let label=x&&x.signal?((x.rsi&&x.macd)?'RSI + MACD':x.rsi?'RSI':'MACD'):'—';return '<td class="'+(x&&x.signal?'positive':'')+'">'+label+'</td>';}).join('')+'<td><b class="'+(a.count?'positive':'')+'">'+a.count+'/'+tf.length+'</b></td></tr>').join('')||'<tr><td colspan="17">No matching coins for this filter.</td></tr>';
+ const stages=[]; for(const a of rows){for(const t of tf){const x=a.timeframes[t];if(x&&x.signal){stages.push('<tr><td><b>'+a.symbol+'</b></td><td>'+t+'</td><td class="'+(x.stage==='REVERSAL DEVELOPING'?'positive':'')+'">'+x.stage+'</td><td>'+x.momentum_state+'</td><td>'+(x.higher_low?'Yes':'Not confirmed')+'</td><td>'+x.volume_ratio.toFixed(2)+'x</td><td>'+(x.falling_price?'Falling':'Not falling')+'</td><td>'+(x.below_sma20?'Below':'Above')+'</td></tr>');}}}
+ $('divStages').innerHTML=stages.join('')||'<tr><td colspan="8">No divergence stages to display.</td></tr>';
  $('divStatus').textContent='Scan complete · '+j.scanned+' coins · '+j.timeframes.length+' timeframes · '+j.total_signals+' bullish timeframe signals · '+j.coins_with_signals+' coins with at least one signal · updated '+j.updated+'.';
  $('divNote').textContent=j.method+' '+(j.warnings&&j.warnings.length?'Warnings: '+j.warnings.slice(0,5).join(' | '):'');
 }
@@ -1185,12 +1188,37 @@ def divergence_for_market(base, timeframe):
     # Drop the last candle because it may still be open.
     rows=rows[:-1]
     closes=[float(x[4]) for x in rows]
+    volumes=[float(x[5]) for x in rows]
     rsi_values=_rsi_series(closes)
     macd_values=_macd_hist_series_fast(closes)
     rsi_sig=_bull_divergence(closes,rsi_values,min_indicator_rise=2.0)
     macd_sig=_bull_divergence(closes,macd_values,min_indicator_rise=0.0)
-    return {"signal":bool(rsi_sig or macd_sig),"rsi":bool(rsi_sig),"macd":bool(macd_sig),
+    signal=bool(rsi_sig or macd_sig)
+    stage=None; higher_low=False; momentum_state="Not applicable"; volume_ratio=0.0; below_sma20=False; falling_price=False
+    if signal:
+        # A later confirmed price pivot above the divergence's second low is evidence
+        # of a developing higher-low structure; divergence itself remains preserved.
+        details=[x for x in (rsi_sig,macd_sig) if x]
+        second_low=max(x["second_low"] for x in details)
+        price_pivots=_confirmed_lows(closes)
+        later=[i for i in price_pivots if i>second_low]
+        higher_low=bool(later and closes[later[-1]]>closes[second_low])
+        idx=len(closes)-1
+        sma20=sum(closes[-20:])/20.0
+        below_sma20=closes[-1]<sma20
+        falling_price=closes[-1]<closes[-11] if len(closes)>=11 else False
+        rsi_improving=(rsi_values[idx] is not None and rsi_values[idx-3] is not None and rsi_values[idx]>rsi_values[idx-3])
+        macd_improving=(macd_values[idx] is not None and macd_values[idx-3] is not None and macd_values[idx]>macd_values[idx-3])
+        momentum_state="Improving" if (rsi_improving or macd_improving) else "Still weak"
+        prior=volumes[-25:-5]
+        recent=volumes[-5:]
+        volume_ratio=(sum(recent)/len(recent))/(sum(prior)/len(prior)) if prior and sum(prior)>0 else 0.0
+        # Require structure + momentum + participation before upgrading the stage.
+        stage="REVERSAL DEVELOPING" if higher_low and momentum_state=="Improving" and volume_ratio>=1.10 else "EARLY WARNING"
+    return {"signal":signal,"rsi":bool(rsi_sig),"macd":bool(macd_sig),
             "rsi_detail":rsi_sig,"macd_detail":macd_sig,"candles":len(closes),
+            "stage":stage,"higher_low":higher_low,"momentum_state":momentum_state,
+            "volume_ratio":volume_ratio,"below_sma20":below_sma20,"falling_price":falling_price,
             "last_closed":datetime.fromtimestamp(int(rows[-1][0])/1000,timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
 
 def build_divergence_scan(force=False):
@@ -1220,7 +1248,7 @@ def build_divergence_scan(force=False):
     result={"timeframes":DIVERGENCE_TIMEFRAMES,"rows":rows,"scanned":len(symbols),
             "total_signals":total,"coins_with_signals":sum(1 for x in rows if x["count"]),
             "completed_checks":completed,"updated":datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-            "method":"Regular bullish divergence is flagged when the latest two unique, confirmed 3-left/3-right price swing lows show a lower price low (at least 0.1%) and a higher RSI low (at least 2 points) or higher MACD histogram low. The last potentially-open candle is excluded. A blank dash means no confirmed divergence found in the latest two confirmed swing lows; it does not prove none occurred earlier.",
+            "method":"Regular bullish divergence is preserved as EARLY WARNING even while price is falling. REVERSAL DEVELOPING requires a later confirmed higher price low, improving RSI or MACD histogram over three bars, and recent volume at least 1.10x the preceding 20-bar average. SMA20 position is context only, not a filter. Signals use completed candles and confirmed 3-left/3-right pivots; they are research classifications, not trade instructions.",
             "warnings":warnings}
     with DIVERGENCE_LOCK:DIVERGENCE_CACHE.update({"at":now,"result":result})
     return result
