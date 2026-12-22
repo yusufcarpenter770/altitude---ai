@@ -161,7 +161,7 @@ async function loadPrePumpRadar(){
 function renderDivergence(j){
  const tf=j.timeframes||[]; const rows=(j.rows||[]).filter(a=>!$('onlyBullish').checked||a.count>0);
  $('divRows').innerHTML=rows.map(a=>'<tr><td><b>'+a.symbol+'</b></td>'+tf.map(t=>{const x=a.timeframes[t];let label=x&&x.signal?((x.rsi&&x.macd)?'RSI + MACD':x.rsi?'RSI':'MACD'):'—';return '<td class="'+(x&&x.signal?'positive':'')+'">'+label+'</td>';}).join('')+'<td><b class="'+(a.count?'positive':'')+'">'+a.count+'/'+tf.length+'</b></td></tr>').join('')||'<tr><td colspan="17">No matching coins for this filter.</td></tr>';
- const stages=[]; for(const a of rows){for(const t of tf){const x=a.timeframes[t];if(x&&x.signal){stages.push('<tr><td><b>'+a.symbol+'</b></td><td>'+t+'</td><td class="'+(x.stage==='REVERSAL DEVELOPING'?'positive':'')+'">'+x.stage+'</td><td>'+x.momentum_state+'</td><td>'+(x.higher_low?'Yes':'Not confirmed')+'</td><td>'+x.volume_ratio.toFixed(2)+'x</td><td>'+(x.falling_price?'Falling':'Not falling')+'</td><td>'+(x.below_sma20?'Below':'Above')+'</td></tr>');}}}
+ const stages=[]; for(const a of rows){for(const t of tf){const x=a.timeframes[t];if(x&&x.signal){stages.push('<tr><td><b>'+a.symbol+'</b></td><td>'+t+'</td><td class="'+(x.stage!=='EARLY WARNING'?'positive':'')+'">'+x.stage+'</td><td>'+x.momentum_state+'</td><td>'+(x.higher_low?'Yes':'Not confirmed')+'</td><td>'+x.volume_ratio.toFixed(2)+'x</td><td>'+(x.falling_price?'Falling':'Not falling')+'</td><td>'+(x.below_sma20?'Below':'Above')+'</td></tr>');}}}
  $('divStages').innerHTML=stages.join('')||'<tr><td colspan="8">No divergence stages to display.</td></tr>';
  $('divStatus').textContent='Scan complete · '+j.scanned+' coins · '+j.timeframes.length+' timeframes · '+j.total_signals+' bullish timeframe signals · '+j.coins_with_signals+' coins with at least one signal · updated '+j.updated+'.';
  $('divNote').textContent=j.method+' '+(j.warnings&&j.warnings.length?'Warnings: '+j.warnings.slice(0,5).join(' | '):'');
@@ -1213,8 +1213,15 @@ def divergence_for_market(base, timeframe):
         prior=volumes[-25:-5]
         recent=volumes[-5:]
         volume_ratio=(sum(recent)/len(recent))/(sum(prior)/len(prior)) if prior and sum(prior)>0 else 0.0
-        # Require structure + momentum + participation before upgrading the stage.
-        stage="REVERSAL DEVELOPING" if higher_low and momentum_state=="Improving" and volume_ratio>=1.10 else "EARLY WARNING"
+        # Three-stage classification: divergence alone is an early warning;
+        # improving oscillator momentum is a momentum shift; a confirmed higher
+        # low plus improving momentum and stronger participation is developing reversal.
+        if higher_low and momentum_state=="Improving" and volume_ratio>=1.10:
+            stage="REVERSAL DEVELOPING"
+        elif momentum_state=="Improving":
+            stage="MOMENTUM SHIFT"
+        else:
+            stage="EARLY WARNING"
     return {"signal":signal,"rsi":bool(rsi_sig),"macd":bool(macd_sig),
             "rsi_detail":rsi_sig,"macd_detail":macd_sig,"candles":len(closes),
             "stage":stage,"higher_low":higher_low,"momentum_state":momentum_state,
@@ -1248,7 +1255,7 @@ def build_divergence_scan(force=False):
     result={"timeframes":DIVERGENCE_TIMEFRAMES,"rows":rows,"scanned":len(symbols),
             "total_signals":total,"coins_with_signals":sum(1 for x in rows if x["count"]),
             "completed_checks":completed,"updated":datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-            "method":"Regular bullish divergence is preserved as EARLY WARNING even while price is falling. REVERSAL DEVELOPING requires a later confirmed higher price low, improving RSI or MACD histogram over three bars, and recent volume at least 1.10x the preceding 20-bar average. SMA20 position is context only, not a filter. Signals use completed candles and confirmed 3-left/3-right pivots; they are research classifications, not trade instructions.",
+            "method":"Three-stage regular bullish divergence classification: EARLY WARNING = confirmed RSI/MACD divergence even while price is falling; MOMENTUM SHIFT = divergence plus improving RSI or MACD histogram over three completed bars; REVERSAL DEVELOPING = a later confirmed higher price low plus improving momentum and recent volume at least 1.10x the preceding 20-bar average. SMA20 position and falling-price status are context only, not filters. Signals use completed candles and confirmed 3-left/3-right pivots; they are research classifications, not trade instructions.",
             "warnings":warnings}
     with DIVERGENCE_LOCK:DIVERGENCE_CACHE.update({"at":now,"result":result})
     return result
