@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-APP_NAME = "ALTITUDE AI 7.2"
+APP_NAME = "ALTITUDE AI 7.3"
 PORT = int(os.environ.get("PORT", "10000"))
 # Expanded liquid research universe. Binance public daily candles remain the
 # historical data source; Bybit tradability is a separate execution filter.
@@ -38,7 +38,7 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ALTITUDE AI 7.0</title>
+<title>ALTITUDE AI 7.3</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364a;--muted:#9aabc0;--text:#eef4fb;--accent:#63d8e6;--green:#48d597;--red:#ff7889}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial}
@@ -54,8 +54,8 @@ details{margin:14px 0;border:1px solid var(--line);border-radius:12px;background
 </style>
 </head>
 <body><main>
-<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 7.2</div><div class="tag">EARLY ACCUMULATION & CAPITAL ROTATION INTELLIGENCE</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
-<section class="hero"><h1>Find the strongest early setups.</h1><p>Live Bybit USDT perpetual discovery · liquidity filtering · early accumulation detection · BTC-relative strength. Run analysis to refresh the rankings.</p>
+<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 7.3</div><div class="tag">RELATIVE ALTCOIN STRENGTH · EARLY ACCUMULATION · CAPITAL ROTATION</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
+<section class="hero"><h1>Find the strongest early setups.</h1><p>Live Bybit USDT perpetual discovery · one-year altcoin breadth vs BTC · early accumulation detection · capital rotation. Run analysis to refresh the rankings.</p>
 <div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">RUN MARKET ANALYSIS</button></div>
 <div class="status" id="status">Ready when you are. Run market analysis to load the latest data and rankings.</div></section>
 <div class="grid">
@@ -74,7 +74,15 @@ details{margin:14px 0;border:1px solid var(--line);border-radius:12px;background
   <canvas id="equityChart" height="260" style="display:block;width:100%;height:260px;margin-top:12px"></canvas>
   <div class="sub">Daily simulated portfolio value, starting at $1.00. This is historical research, not a forecast. Historical candles: Binance public market data; confirm Bybit contract availability before trading.</div>
 </div>
-<h2 class="section">Strategy comparison</h2><div class="card"><div class="label">SAME ASSETS, DATES, FEES AND ENTRY/EXIT THRESHOLDS</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Run backtest to compare models.</td></tr></tbody></table><div class="sub">Historical model comparison. 6.0 leadership research is diagnostic only; the 5.3 execution engine remains unchanged.</div></div><h2 class="section">Out-of-sample validation</h2><div class="card"><div class="label">FINAL 25% OF HISTORY — CHRONOLOGICAL HOLDOUT</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="oos"><tr><td colspan="5">Run backtest to validate.</td></tr></tbody></table><div class="sub" id="oosNote">Fixed rules; historical holdout is not a forecast.</div><div class="sub" id="wfNote">Walk-forward checks will appear after analysis.</div></div></div></details><h2 class="section">Capital rotation intelligence</h2><div class="card"><div id="rotationState" class="status">Awaiting data.</div></div><h2 class="section">Capital rotation leaderboard</h2>
+<h2 class="section">Strategy comparison</h2><div class="card"><div class="label">SAME ASSETS, DATES, FEES AND ENTRY/EXIT THRESHOLDS</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Run backtest to compare models.</td></tr></tbody></table><div class="sub">Historical model comparison. 6.0 leadership research is diagnostic only; the 5.3 execution engine remains unchanged.</div></div><h2 class="section">Out-of-sample validation</h2><div class="card"><div class="label">FINAL 25% OF HISTORY — CHRONOLOGICAL HOLDOUT</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="oos"><tr><td colspan="5">Run backtest to validate.</td></tr></tbody></table><div class="sub" id="oosNote">Fixed rules; historical holdout is not a forecast.</div><div class="sub" id="wfNote">Walk-forward checks will appear after analysis.</div></div></div></details><h2 class="section">RELATIVE ALTCOIN STRENGTH — 1-YEAR BREADTH</h2>
+<div class="grid">
+<div class="card"><div class="label">ALTCOINS BEATING BTC</div><div class="value" id="rsBreadth">—</div><div class="sub" id="rsBreadthState">Awaiting breadth scan</div></div>
+<div class="card"><div class="label">BTC 1-YEAR RETURN</div><div class="value" id="rsBtcReturn">—</div><div class="sub">Same measurement window as altcoins</div></div>
+<div class="card"><div class="label">ALTCOINS WITH POSITIVE RETURNS</div><div class="value" id="rsPositive">—</div><div class="sub">Absolute breadth — separates rising from merely falling less</div></div>
+<div class="card"><div class="label">ASSETS MEASURED</div><div class="value" id="rsCoverage">—</div><div class="sub" id="rsUpdated">Bybit liquid USDT perpetual proxy</div></div>
+</div>
+<div class="card"><div class="label">RELATIVE LEADERS — 1-YEAR OUTPERFORMANCE VS BTC</div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Asset</th><th>1Y return</th><th>Excess vs BTC</th></tr></thead><tbody id="rsLeaders"><tr><td colspan="4">Run market analysis to calculate one-year relative strength.</td></tr></tbody></table></div><div class="sub" id="rsMethod">Method: percentage of the top 100 liquid Bybit USDT perpetual altcoins with a one-year return greater than BTC's one-year return. This is a liquidity-ranked proxy, not a market-cap-ranked top-100 index.</div></div>
+<h2 class="section">Capital rotation intelligence</h2><div class="card"><div id="rotationState" class="status">Awaiting data.</div></div><h2 class="section">Capital rotation leaderboard</h2>
 <div class="card"><div class="label">30-DAY ALTCOIN PERFORMANCE — EXPANDED ALTCOIN UNIVERSE (EXCLUDES BTC AND ETH)</div><table><thead><tr><th>Rank</th><th>Asset</th><th>30D return</th><th>vs BTC</th><th>RSI (14)</th><th>Trend</th></tr></thead><tbody id="rotation"><tr><td colspan="6">Run backtest to rank assets.</td></tr></tbody></table></div>
 <h2 class="section">ALTCOIN LEADERSHIP INTELLIGENCE</h2>
 <div class="card"><div class="label">LEADERSHIP SCORE — RELATIVE STRENGTH, ABSOLUTE RETURN, PERSISTENCE, MOMENTUM AND TREND</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Stage</th><th>Leadership</th><th>30D return</th><th>vs BTC</th><th>BTC dependency</th></tr></thead><tbody id="leaders"><tr><td colspan="7">Run backtest to identify leaders.</td></tr></tbody></table><div class="sub">BTC dependency is a rolling 60-day daily-return correlation, not proof of causation or actual capital flows.</div></div>
@@ -113,6 +121,22 @@ function drawEquityCurve(points){
  ctx.fillStyle='#91a2bb';ctx.fillText(points[0].date,pad.l,h-18);
  ctx.textAlign='right';ctx.fillText(points[points.length-1].date,w-pad.r,h-18);ctx.textAlign='left';
 }
+async function loadRelativeStrength(){
+ try{
+  $('rsBreadthState').textContent='Scanning up to 100 liquid Bybit altcoins…';
+  const r=await fetch('/api/relative-strength',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+  const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
+  $('rsBreadth').textContent=j.relative_breadth.toFixed(1)+'%';
+  $('rsBreadth').className='value '+(j.relative_breadth>=50?'positive':j.relative_breadth<45?'negative':'');
+  $('rsBreadthState').textContent=j.signal+' · '+j.beating_btc+' of '+j.measured+' beating BTC';
+  $('rsBtcReturn').textContent=pct(j.btc_return_1y);$('rsBtcReturn').className='value '+(j.btc_return_1y>=0?'positive':'negative');
+  $('rsPositive').textContent=j.positive_breadth.toFixed(1)+'%';$('rsPositive').className='value '+(j.positive_breadth>=50?'positive':'negative');
+  $('rsCoverage').textContent=j.measured+'/100';$('rsUpdated').textContent='Updated '+j.updated+' · Bybit daily candles';
+  $('rsLeaders').innerHTML=(j.leaders||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td class="'+(a.return_1y>=0?'positive':'negative')+'">'+pct(a.return_1y)+'</td><td class="'+(a.excess_vs_btc>=0?'positive':'negative')+'">'+pct(a.excess_vs_btc)+'</td></tr>').join('')||'<tr><td colspan="4">No leader data available.</td></tr>';
+  $('rsMethod').textContent=j.method+' '+(j.note||'');
+ }catch(e){$('rsBreadthState').textContent='Breadth scan unavailable: '+e.message;}
+}
+
 async function loadPrePumpRadar(){
  $('prepumpStatus').textContent='Scanning Bybit 5-minute history and current 50-minute fingerprints. This can take a little while…';
  $('prepumpRows').innerHTML='<tr><td colspan="9">Scanning markets…</td></tr>';
@@ -148,6 +172,7 @@ $('run').addEventListener('click',async()=>{
   $('radar').innerHTML=(j.radar||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td>'+pct(a.rel7)+'</td><td>'+pct(a.rel14)+'</td><td>'+pct(a.rel30)+'</td><td>'+pct(a.acceleration)+'</td><td>'+pct(a.return90)+'</td><td><b>'+a.score.toFixed(1)+'</b></td></tr>').join('');
   drawEquityCurve(j.equity_curve);
   loadPrePumpRadar();
+  loadRelativeStrength();
   $('status').textContent='Backtest complete. '+j.assets.length+' of '+j.asset_count+' Bybit-discovered assets retrieved. '+(j.universe_source||'')+'. Historical candles: Binance. Accumulation scores are price/volume proxies, not actual exchange flows or guaranteed predictions.'+(j.warnings&&j.warnings.length?' Warnings: '+j.warnings.slice(0,4).join(' | '):'');
  }catch(e){showError(e.message);}
 });
@@ -985,6 +1010,94 @@ def build_prepump_radar(limit=20):
     return result
 
 
+RELATIVE_STRENGTH_CACHE = {"at": 0, "result": None}
+RELATIVE_STRENGTH_LOCK = threading.Lock()
+
+def discover_top100_altcoins():
+    """Return up to 100 liquid Bybit linear USDT perpetual altcoins, ranked by turnover."""
+    instruments = fetch_json("https://api.bybit.com/v5/market/instruments-info?category=linear&limit=1000", timeout=25)
+    tickers = fetch_json("https://api.bybit.com/v5/market/tickers?category=linear", timeout=25)
+    if instruments.get("retCode") != 0 or tickers.get("retCode") != 0:
+        raise RuntimeError("Bybit instrument/ticker discovery failed")
+    eligible = set()
+    for item in instruments.get("result", {}).get("list", []):
+        base = str(item.get("baseCoin", "")).upper()
+        if (item.get("status") == "Trading" and item.get("quoteCoin") == "USDT"
+            and item.get("settleCoin") == "USDT" and item.get("contractType") == "LinearPerpetual"
+            and base and base != "BTC" and base not in STABLE_BASES
+            and not any(base.endswith(x) for x in LEVERAGED_MARKERS)):
+            eligible.add(base)
+    turnover = {}
+    for item in tickers.get("result", {}).get("list", []):
+        symbol = str(item.get("symbol", ""))
+        if symbol.endswith("USDT"):
+            base = symbol[:-4]
+            if base in eligible:
+                try: turnover[base] = float(item.get("turnover24h", 0) or 0)
+                except (TypeError, ValueError): pass
+    return sorted(turnover, key=turnover.get, reverse=True)[:100]
+
+def one_year_bybit_return(base):
+    candles = bybit_klines(base, "D", 370)
+    if len(candles) < 350:
+        raise RuntimeError("insufficient daily history")
+    # Use the close about 365 calendar days ago and the latest completed daily close.
+    closes = [x[4] for x in candles]
+    old = closes[-366] if len(closes) >= 366 else closes[0]
+    latest = closes[-1]
+    if old <= 0: raise RuntimeError("invalid historical close")
+    return latest / old - 1.0
+
+def build_relative_strength():
+    now = time.time()
+    with RELATIVE_STRENGTH_LOCK:
+        cached = RELATIVE_STRENGTH_CACHE.get("result")
+        if cached and now - RELATIVE_STRENGTH_CACHE.get("at", 0) < 3600:
+            return cached
+    symbols = discover_top100_altcoins()
+    if len(symbols) < 20:
+        raise RuntimeError("Fewer than 20 eligible Bybit altcoin perpetuals were discovered")
+    # Fetch BTC and the altcoin universe in parallel, while keeping request concurrency modest.
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    returns, errors = {}, []
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = {pool.submit(one_year_bybit_return, sym): sym for sym in ["BTC"] + symbols}
+        for future in as_completed(futures):
+            sym = futures[future]
+            try: returns[sym] = future.result()
+            except Exception as exc: errors.append(sym + ": " + str(exc))
+    if "BTC" not in returns:
+        raise RuntimeError("BTC one-year Bybit daily history unavailable")
+    btc = returns["BTC"]
+    measured = [{"symbol": sym, "return_1y": ret, "excess_vs_btc": ret - btc}
+                for sym, ret in returns.items() if sym != "BTC"]
+    if len(measured) < 20:
+        raise RuntimeError("Only " + str(len(measured)) + " altcoins had sufficient one-year history")
+    beating = sum(1 for x in measured if x["return_1y"] > btc)
+    positive = sum(1 for x in measured if x["return_1y"] > 0)
+    breadth = beating / len(measured) * 100.0
+    positive_breadth = positive / len(measured) * 100.0
+    if breadth >= 57:
+        signal = "STRONG RELATIVE BREADTH — 57%+"
+    elif breadth >= 50:
+        signal = "BROAD ALTCOIN LEADERSHIP — ABOVE 50%"
+    elif breadth >= 45:
+        signal = "IMPROVING — ABOVE 45% CEILING"
+    else:
+        signal = "WEAK — BELOW 45%"
+    leaders = sorted(measured, key=lambda x: x["excess_vs_btc"], reverse=True)[:10]
+    result = {"relative_breadth": breadth, "positive_breadth": positive_breadth,
+              "beating_btc": beating, "measured": len(measured), "btc_return_1y": btc,
+              "signal": signal, "leaders": leaders,
+              "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+              "method": "Relative Altcoin Strength = share of the top 100 liquid Bybit USDT perpetual altcoins with a 1-year return greater than BTC's 1-year return.",
+              "note": "BTC-relative breadth can rise while altcoins are still falling if they fall less than BTC. Compare it with positive absolute breadth and BTC's return. 45% and 50% are reference thresholds from the supplied Telegram post, not validated buy/sell triggers.",
+              "warnings": errors[:10]}
+    with RELATIVE_STRENGTH_LOCK:
+        RELATIVE_STRENGTH_CACHE.update({"at": now, "result": result})
+    return result
+
+
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, status, payload):
         body = json.dumps(payload).encode("utf-8")
@@ -1006,12 +1119,18 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         elif path == "/api/health":
-            self.send_json(200, {"service": APP_NAME + " backend", "status": "ok", "modules": ["ALTITUDE AI 7.2", "Bybit USDT perpetual discovery", "Early accumulation and capital rotation", "Pre-pump behaviour radar"]})
+            self.send_json(200, {"service": APP_NAME + " backend", "status": "ok", "modules": ["ALTITUDE AI 7.3", "One-year Relative Altcoin Strength breadth", "Bybit USDT perpetual discovery", "Early accumulation and capital rotation", "Pre-pump behaviour radar"]})
         else:
             self.send_json(404, {"error": "Not found"})
 
     def do_POST(self):
         route = urlparse(self.path).path
+        if route == "/api/relative-strength":
+            try:
+                self.send_json(200, build_relative_strength())
+            except Exception as exc:
+                self.send_json(503, {"error": str(exc)})
+            return
         if route == "/api/prepump":
             try:
                 length=int(self.headers.get("Content-Length","0"))
