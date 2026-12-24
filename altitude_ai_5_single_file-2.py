@@ -36,30 +36,178 @@ VOLUME_CACHE = {}
 CACHE_LOCK = threading.Lock()
 
 PAGE = r"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08111f"><title>ALTITUDE AI 7.3 — Divergence Radar</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALTITUDE AI 7.3</title>
 <style>
-:root{color-scheme:dark;--bg:#07101d;--panel:#101d2e;--panel2:#14243a;--line:#263b55;--muted:#91a5bd;--text:#f1f6fc;--cyan:#63e1ed;--mint:#5be0ae;--gold:#f5c96b;--red:#ff8585;--shadow:0 16px 42px #0005}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#15365a 0,transparent 36%),radial-gradient(ellipse at 100% 10%,#123a3d 0,transparent 28%),var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh}
-main{max-width:1380px;margin:auto;padding:26px 20px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}.brandline{display:flex;align-items:center;gap:13px}.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#64e4ef,#38a9b8);color:#06121e;font-size:23px;font-weight:950;box-shadow:0 8px 24px #40cddd33}.brand{font-size:25px;line-height:1.1;font-weight:900;letter-spacing:-.8px}.brand span{color:var(--cyan)}.tag{color:var(--muted);font-size:10px;letter-spacing:1.35px;font-weight:750;margin-top:6px}.health{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #285047;background:#102a2b;border-radius:999px;color:#a4f2d1;font-size:11px;font-weight:850;letter-spacing:.5px}.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
-.hero{position:relative;overflow:hidden;border:1px solid #29435d;border-radius:22px;padding:24px;background:linear-gradient(120deg,#132b43 0%,#12243a 55%,#102b34 100%);box-shadow:var(--shadow);margin-bottom:16px}.hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;right:-80px;top:-135px;background:#5de1ed13;filter:blur(2px)}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--cyan);font-weight:850}.hero h1{font-size:clamp(23px,4vw,34px);letter-spacing:-1px;line-height:1.12;margin:8px 0}.hero p{margin:0;color:#b6c7d9;max-width:720px;font-size:13px}.hero-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}.button{border:0;border-radius:12px;padding:13px 19px;background:linear-gradient(135deg,#72e7ef,#4cc7d5);color:#06131d;font-weight:900;font-size:12px;letter-spacing:.35px;cursor:pointer;box-shadow:0 8px 22px #4acbd633;transition:transform .15s,filter .15s}.button:hover{transform:translateY(-1px);filter:brightness(1.06)}.button:disabled{opacity:.6;cursor:wait;transform:none}.toggle{display:flex;align-items:center;gap:9px;color:#d2deeb;font-size:12px;padding:9px 12px;background:#ffffff09;border:1px solid #ffffff16;border-radius:11px}.toggle input{accent-color:var(--cyan);width:16px;height:16px}.status{margin-top:14px;color:#b8c8d9;font-size:12px;line-height:1.6}.status strong{color:var(--text)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}.stat{background:linear-gradient(145deg,#132238,#101b2b);border:1px solid var(--line);border-radius:16px;padding:15px 17px;min-width:0}.stat-label{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.stat-value{font-size:25px;font-weight:900;letter-spacing:-.7px;margin-top:4px}.stat-hint{font-size:10px;color:#8196ad;margin-top:1px}
-.card{background:linear-gradient(155deg,#122137,#0f1a2a);border:1px solid var(--line);border-radius:19px;padding:19px;margin:14px 0;box-shadow:0 10px 28px #0002}.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}.title{font-size:17px;font-weight:850;letter-spacing:-.25px;margin:0}.desc{color:var(--muted);font-size:11px;margin-top:3px}.table-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.search{width:min(220px,55vw);background:#0a1524;color:var(--text);border:1px solid #2a405b;border-radius:10px;padding:9px 11px;outline:none;font:inherit;font-size:11px}.search:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #63e1ed18}.table-wrap{overflow:auto;border:1px solid #263950;border-radius:12px;scrollbar-color:#3b5875 #101c2c;scrollbar-width:thin}table{width:100%;border-collapse:separate;border-spacing:0;font-size:11px;min-width:930px}td,th{text-align:center;padding:11px 9px;border-bottom:1px solid #22344a;white-space:nowrap}th{position:sticky;top:0;background:#17283e;color:#9fb3c9;font-size:10px;letter-spacing:.4px;z-index:2}td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:#14243a;z-index:3;font-weight:850}th:first-child{background:#1a2d45}tbody tr:hover td{background-color:#1a2b40}tbody tr:last-child td{border-bottom:0}.positive{color:var(--mint);font-weight:750}.score{font-weight:900;color:var(--cyan)}.stage{color:var(--gold);font-weight:800}.pill{display:inline-block;padding:4px 8px;border-radius:7px;background:#1a3443;color:#8ee8d0;font-size:9px;font-weight:850}.muted-cell{color:#53677f}.foot{font-size:10px;color:#8195ad;line-height:1.7;margin:18px 4px 0}.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}.legend span{border:1px solid #2b4058;background:#0d1928;border-radius:8px;padding:6px 9px;color:#a9bbce;font-size:10px}.legend b{color:var(--mint)}.empty{color:#8fa4ba;text-align:center;padding:25px!important}
-@media(max-width:760px){main{padding:17px 11px 42px}.top{margin-bottom:16px}.logo{width:40px;height:40px}.brand{font-size:22px}.tag{font-size:9px;letter-spacing:.8px}.hero{padding:19px 16px;border-radius:17px}.hero-actions{align-items:stretch}.button{width:100%}.toggle{width:100%}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat-value{font-size:22px}.card{padding:13px 10px;border-radius:15px}.section-head{align-items:flex-start}.table-tools{width:100%}.search{width:100%}table{font-size:10px}td,th{padding:10px 8px}}
-@media(min-width:761px){.hero{padding:29px 30px}.table-wrap{max-height:660px}.stage-wrap{max-height:700px}}
-</style></head><body><main>
-<header class="top"><div class="brandline"><div class="logo">A</div><div><div class="brand">ALTITUDE <span>AI</span> 7.3</div><div class="tag">MULTI-TIMEFRAME DIVERGENCE · EARLY REVERSAL RESEARCH</div></div></div><div class="health"><i class="dot"></i><span id="health">CONNECTING…</span></div></header>
-<section class="hero"><div class="eyebrow">MARKET RESEARCH / LIVE RADAR</div><h1>Spot the shift before the move.</h1><p>Track regular bullish divergence across 15 timeframes using RSI and MACD. Treat every result as research evidence—not an automatic trade signal.</p><div class="hero-actions"><button class="button" id="runDivergence">↻ &nbsp; RUN DIVERGENCE SCAN</button><label class="toggle"><input type="checkbox" id="onlyBullish" checked> Show only coins with bullish divergence</label></div><div class="status" id="divStatus">Ready when you are. Run a scan to check confirmed bullish divergence across 15 timeframes.</div></section>
-<section class="stats"><div class="stat"><div class="stat-label">Markets scanned</div><div class="stat-value" id="statMarkets">—</div><div class="stat-hint">Binance USDT spot</div></div><div class="stat"><div class="stat-label">Bullish signals</div><div class="stat-value" id="statSignals">—</div><div class="stat-hint">Across all timeframes</div></div><div class="stat"><div class="stat-label">Coins with signals</div><div class="stat-value" id="statCoins">—</div><div class="stat-hint">At least one confirmed signal</div></div><div class="stat"><div class="stat-label">Timeframes</div><div class="stat-value" id="statTF">15</div><div class="stat-hint">From 1 minute to 1 month</div></div></section>
-<section class="card"><div class="section-head"><div><h2 class="title">Divergence overview</h2><div class="desc">Each cell shows confirmed RSI and/or MACD bullish divergence.</div></div><div class="table-tools"><input class="search" id="coinSearch" type="search" placeholder="Find a coin…" aria-label="Find a coin"></div></div><div class="table-wrap"><table><thead><tr><th>Coin</th><th>1m</th><th>3m</th><th>5m</th><th>15m</th><th>30m</th><th>1h</th><th>2h</th><th>4h</th><th>6h</th><th>8h</th><th>12h</th><th>1D</th><th>3D</th><th>1W</th><th>1M</th><th>TFs</th><th>Confluence</th></tr></thead><tbody id="divRows"><tr><td class="empty" colspan="18">Your scan results will appear here.</td></tr></tbody></table></div><div class="legend"><span><b>RSI</b> · Relative strength divergence</span><span><b>MACD</b> · Momentum divergence</span><span>— · No confirmed signal</span></div><div class="desc" id="divNote" style="margin-top:13px">Regular bullish divergence: price makes a lower confirmed swing low while RSI or MACD histogram makes a higher low. Confirmed pivots use completed candles.</div></section>
-<section class="card"><div class="section-head"><div><h2 class="title">Divergence stage classification</h2><div class="desc">See whether momentum is improving and whether price structure has started to confirm.</div></div></div><div class="table-wrap stage-wrap"><table style="min-width:850px"><thead><tr><th>Coin</th><th>Timeframe</th><th>Stage</th><th>Momentum</th><th>Higher low</th><th>Volume ratio</th><th>Price trend</th><th>Price vs SMA20</th></tr></thead><tbody id="divStages"><tr><td class="empty" colspan="8">Run a scan to classify divergence signals.</td></tr></tbody></table></div><div class="legend"><span><b>EARLY WARNING</b> · Divergence detected</span><span><b>MOMENTUM SHIFT</b> · Momentum improving</span><span><b>REVERSAL DEVELOPING</b> · Structure and volume confirm</span></div></section>
-<div class="foot">Research tool only. Confluence is an evidence score, not a reversal probability or trade instruction. Timeframe groups limit double-counting of correlated signals. Volume is supporting evidence, not proof of accumulation. Data: Binance USDT spot. Verify contract availability and liquidity before trading.</div>
-</main><script>
-const $=id=>document.getElementById(id);async function health(){try{let r=await fetch('/api/health',{cache:'no-store'}),j=await r.json();$('health').textContent=j.status==='ok'?'BACKEND ONLINE':'BACKEND ISSUE'}catch(e){$('health').textContent='BACKEND OFFLINE'}}
-function render(j){let tfs=j.timeframes||[],query=($('coinSearch').value||'').trim().toUpperCase(),rows=(j.rows||[]).filter(a=>(!$('onlyBullish').checked||a.count>0)&&(!query||a.symbol.toUpperCase().includes(query)));$('statMarkets').textContent=j.scanned??'—';$('statSignals').textContent=j.total_signals??'—';$('statCoins').textContent=j.coins_with_signals??'—';$('statTF').textContent=tfs.length||15;$('divRows').innerHTML=rows.map(a=>'<tr><td><b>'+a.symbol+'</b></td>'+tfs.map(t=>{let x=a.timeframes[t],v=x&&x.signal?((x.rsi&&x.macd)?'RSI + MACD':x.rsi?'RSI':'MACD'):'—';return '<td class="'+(x&&x.signal?'positive':'muted-cell')+'">'+v+'</td>'}).join('')+'<td>'+a.count+'/'+tfs.length+'</td><td class="score">'+a.confluence_score+'/100</td></tr>').join('')||'<tr><td class="empty" colspan="18">No coins match this view.</td></tr>';
-let stages=[];for(let a of rows)for(let t of tfs){let x=a.timeframes[t];if(x&&x.signal)stages.push('<tr><td><b>'+a.symbol+'</b></td><td>'+t+'</td><td class="stage">'+x.stage+'</td><td>'+x.momentum_state+'</td><td>'+(x.higher_low?'Yes':'Not confirmed')+'</td><td>'+Number(x.volume_ratio||0).toFixed(2)+'x</td><td>'+(x.falling_price?'Falling':'Not falling')+'</td><td>'+(x.below_sma20?'Below':'Above')+'</td></tr>')};$('divStages').innerHTML=stages.join('')||'<tr><td class="empty" colspan="8">No divergence stages match this view.</td></tr>';
-$('divStatus').textContent='Scan complete · '+j.scanned+' crypto markets · '+tfs.length+' timeframes · '+j.total_signals+' bullish timeframe signals · '+j.coins_with_signals+' coins with signals · updated '+j.updated+'.';$('divNote').textContent=j.method+' '+j.score_note+(j.warnings&&j.warnings.length?' Warnings: '+j.warnings.slice(0,5).join(' | '):'')}
-$('runDivergence').onclick=async()=>{let b=$('runDivergence');b.disabled=true;b.textContent='SCANNING…';$('divStatus').textContent='Checking completed Binance candles across all 15 timeframes. This can take several minutes.';try{let r=await fetch('/api/divergence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh:true})}),j=await r.json();if(!r.ok||j.error)throw Error(j.error||r.status);window.divergenceResult=j;render(j)}catch(e){$('divStatus').textContent='Scan failed: '+e.message}finally{b.disabled=false;b.textContent='↻  RUN DIVERGENCE SCAN'}};
-function rerender(){if(window.divergenceResult)render(window.divergenceResult)}$('onlyBullish').onchange=rerender;$('coinSearch').oninput=rerender;health();setInterval(health,30000);
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364a;--muted:#9aabc0;--text:#eef4fb;--accent:#63d8e6;--green:#48d597;--red:#ff7889}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial}
+main{max-width:980px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;font-weight:800;letter-spacing:.4px}.brand span{color:var(--accent)}.tag{color:var(--muted);font-size:11px;letter-spacing:.7px;margin-top:2px}.badge{border:1px solid var(--line);padding:6px 10px;border-radius:8px;color:var(--muted);font-size:11px}
+.hero{margin:18px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}h1{font-size:clamp(23px,4vw,32px);margin:0 0 5px}.hero p{color:var(--muted);max-width:680px;margin:0;font-size:13px}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-top:18px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px;letter-spacing:.4px}select{width:100%;background:#0b1422;color:var(--text);border:1px solid var(--line);padding:11px;border-radius:9px}
+button{background:var(--accent);color:#07131b;border:0;border-radius:9px;padding:12px 17px;font-weight:750;cursor:pointer;min-height:42px}button:disabled{opacity:.55;cursor:wait}.status{margin-top:12px;color:var(--muted);white-space:pre-wrap;line-height:1.5;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.label{font-size:11px;color:var(--muted);letter-spacing:.35px}.value{font-size:24px;font-weight:800;margin-top:5px;overflow-wrap:anywhere}.sub{font-size:11px;color:var(--muted);margin-top:5px}.section{font-size:16px;margin:22px 0 9px}.wide{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bar{height:8px;background:#25344a;border-radius:20px;overflow:hidden;margin:10px 0}.bar>i{display:block;height:100%;width:0;background:var(--accent)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}td,th{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}.positive{color:var(--green)}.negative{color:var(--red)}.stage{display:inline-block;padding:3px 7px;border-radius:7px;font-size:10px;font-weight:800;letter-spacing:.25px;background:#26364a;color:var(--text)}.stage.forming{background:#4b3b18;color:#ffd477}.stage.early{background:#3e2d20;color:#ffbd85}.stage.momentum{background:#173c48;color:#7ce4f1}.stage.reversal{background:#173d31;color:#75e5ad}.signal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.signal-box{background:#0d1725;border:1px solid var(--line);border-radius:10px;padding:11px}.signal-box b{display:block;font-size:20px}.foot{color:var(--muted);font-size:11px;line-height:1.6;margin-top:22px}
+details{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:#0e1827;overflow:hidden}summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:13px;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';float:right;color:var(--accent)}details[open]>summary:after{content:'−'}details .inside{padding:0 14px 14px}details .section{margin-top:18px}
+@media(max-width:700px){.signal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:16px 12px 36px}.controls{grid-template-columns:1fr 1fr}.controls button{grid-column:1/-1;width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-template-columns:1fr}.value{font-size:21px}.hero{padding:16px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><div class="brand">ALTITUDE <span>AI</span> 7.3</div><div class="tag">RELATIVE ALTCOIN STRENGTH · EARLY ACCUMULATION · CAPITAL ROTATION</div></div><div class="badge" id="health">CONNECTING TO BACKEND…</div></div>
+<section class="hero"><h1>Find the strongest early setups.</h1><p>Live Binance USDT market discovery · one-year altcoin breadth vs BTC · early accumulation detection · capital rotation. Run analysis to refresh the rankings.</p>
+<div class="controls"><div class="field"><label>HISTORY</label><select id="days"><option value="365">1 year</option><option value="730" selected>2 years</option><option value="1095">3 years</option></select></div><div class="field"><label>ENTRY SCORE</label><select id="entry"><option>55</option><option selected>65</option><option>70</option><option>75</option></select></div><div class="field"><label>EXIT SCORE</label><select id="exit"><option>35</option><option selected>45</option><option>50</option><option>55</option></select></div><button id="run">RUN MARKET ANALYSIS</button></div>
+<div class="status" id="status">Ready when you are. Run market analysis to load the latest data and rankings.</div></section>
+<div class="grid">
+<div class="card"><div class="label">CURRENT MARKET HEALTH</div><div class="value" id="score">—</div><div class="sub" id="regime">Awaiting data</div></div>
+<div class="card"><div class="label">STRATEGY RETURN</div><div class="value" id="ret">—</div><div class="sub">After estimated fees · 5.3 control execution retained</div></div>
+<div class="card"><div class="label">MAX DRAWDOWN</div><div class="value" id="dd">—</div><div class="sub">Strategy equity curve</div></div>
+<div class="card"><div class="label">WIN RATE</div><div class="value" id="win">—</div><div class="sub" id="trades">Completed trades: —</div></div>
+</div>
+<div class="wide">
+<div class="card"><div class="label">MARKET FACTOR CONTRIBUTION</div><div id="factors" class="status">No analysis yet.</div></div>
+<div class="card"><div class="label">BACKTEST SUMMARY</div><table><tbody id="summary"><tr><td>Benchmark return</td><td>—</td></tr><tr><td>Exposure</td><td>—</td></tr><tr><td>Assets retrieved</td><td>—</td></tr><tr><td>Data window</td><td>—</td></tr></tbody></table></div>
+</div>
+<details><summary>Advanced performance & validation</summary><div class="inside"><h2 class="section">Strategy equity curve</h2>
+<div class="card" style="padding:14px">
+  <div class="label">GROWTH OF $1 — STRATEGY VS BUY-AND-HOLD BASKET</div>
+  <canvas id="equityChart" height="260" style="display:block;width:100%;height:260px;margin-top:12px"></canvas>
+  <div class="sub">Daily simulated portfolio value, starting at $1.00. This is historical research, not a forecast. Historical candles: Binance public market data.</div>
+</div>
+<h2 class="section">Strategy comparison</h2><div class="card"><div class="label">SAME ASSETS, DATES, FEES AND ENTRY/EXIT THRESHOLDS</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="comparison"><tr><td colspan="5">Run backtest to compare models.</td></tr></tbody></table><div class="sub">Historical model comparison. 6.0 leadership research is diagnostic only; the 5.3 execution engine remains unchanged.</div></div><h2 class="section">Out-of-sample validation</h2><div class="card"><div class="label">FINAL 25% OF HISTORY — CHRONOLOGICAL HOLDOUT</div><table><thead><tr><th>Model</th><th>Return</th><th>Max DD</th><th>Win rate</th><th>Trades</th></tr></thead><tbody id="oos"><tr><td colspan="5">Run backtest to validate.</td></tr></tbody></table><div class="sub" id="oosNote">Fixed rules; historical holdout is not a forecast.</div><div class="sub" id="wfNote">Walk-forward checks will appear after analysis.</div></div></div></details><h2 class="section">RELATIVE ALTCOIN STRENGTH — 1-YEAR BREADTH</h2>
+<div class="grid">
+<div class="card"><div class="label">ALTCOINS BEATING BTC</div><div class="value" id="rsBreadth">—</div><div class="sub" id="rsBreadthState">Awaiting breadth scan</div></div>
+<div class="card"><div class="label">BTC 1-YEAR RETURN</div><div class="value" id="rsBtcReturn">—</div><div class="sub">Same measurement window as altcoins</div></div>
+<div class="card"><div class="label">ALTCOINS WITH POSITIVE RETURNS</div><div class="value" id="rsPositive">—</div><div class="sub">Absolute breadth — separates rising from merely falling less</div></div>
+<div class="card"><div class="label">ASSETS MEASURED</div><div class="value" id="rsCoverage">—</div><div class="sub" id="rsUpdated">Binance liquid USDT spot-market proxy</div></div>
+</div>
+<div class="card"><div class="label">RELATIVE LEADERS — 1-YEAR OUTPERFORMANCE VS BTC</div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Asset</th><th>1Y return</th><th>Excess vs BTC</th></tr></thead><tbody id="rsLeaders"><tr><td colspan="4">Run market analysis to calculate one-year relative strength.</td></tr></tbody></table></div><div class="sub" id="rsMethod">Method: percentage of the top 100 liquid Binance USDT spot altcoins with a one-year return greater than BTC's one-year return. This is a liquidity-ranked proxy, not a market-cap-ranked top-100 index.</div></div>
+<h2 class="section">Capital rotation intelligence</h2><div class="card"><div id="rotationState" class="status">Awaiting data.</div></div><h2 class="section">Capital rotation leaderboard</h2>
+<div class="card"><div class="label">30-DAY ALTCOIN PERFORMANCE — EXPANDED ALTCOIN UNIVERSE (EXCLUDES BTC AND ETH)</div><table><thead><tr><th>Rank</th><th>Asset</th><th>30D return</th><th>vs BTC</th><th>RSI (14)</th><th>Trend</th></tr></thead><tbody id="rotation"><tr><td colspan="6">Run backtest to rank assets.</td></tr></tbody></table></div>
+<h2 class="section">ALTCOIN LEADERSHIP INTELLIGENCE</h2>
+<div class="card"><div class="label">LEADERSHIP SCORE — RELATIVE STRENGTH, ABSOLUTE RETURN, PERSISTENCE, MOMENTUM AND TREND</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Stage</th><th>Leadership</th><th>30D return</th><th>vs BTC</th><th>BTC dependency</th></tr></thead><tbody id="leaders"><tr><td colspan="7">Run backtest to identify leaders.</td></tr></tbody></table><div class="sub">BTC dependency is a rolling 60-day daily-return correlation, not proof of causation or actual capital flows.</div></div>
+<details><summary>Research validation & extra indicators</summary><div class="inside"><h2 class="section">Early-leader historical validation</h2><div class="card"><div class="label">NO-LOOKAHEAD TEST — LEADERS SELECTED USING PAST DATA, THEN MEASURED OVER THE FOLLOWING 30 DAYS</div><div id="leaderValidation" class="status">Run backtest to validate early leaders.</div></div>
+<h2 class="section">ALTITUDE 6.0 — predictive edge laboratory</h2><div class="card"><div class="label">MULTI-HORIZON FORWARD TESTS · SELECTED TOP-3 VS EQUAL-WEIGHT ALT BASKET VS SIMPLE 30D MOMENTUM BASELINE</div><div id="predictiveValidation" class="status">Run backtest to test whether leadership signals actually predict future relative performance.</div><div class="sub">Each signal uses only information available on that date. Forward windows overlap, so observations are not independent. No signal is promoted into the trading engine unless it consistently beats both baselines out of sample.</div></div>
+</div></details><h2 class="section" id="legacy63">ALTITUDE 7.0 — accumulation radar</h2><div class="card"><div class="label">VOLUME CONFIRMATION · COMPRESSION · HIGHER LOWS · BTC-ADJUSTED STRENGTH</div><table><thead><tr><th>Rank</th><th>Asset</th><th>Score</th><th>Volume ratio</th><th>Compression</th><th>Higher lows</th><th>Relative trend</th><th>Assessment</th></tr></thead><tbody id="accumulation"><tr><td colspan="8">Run backtest to calculate accumulation evidence.</td></tr></tbody></table><div class="sub">Volume ratio compares recent 20-day average quote-volume proxy with the preceding 20 days. Binance candle volume is base-asset volume, so this is a relative activity proxy, not verified dollar flow. Universe: live Binance USDT spot markets with at least $5M reported 24h quote volume. Historical candles are sourced from Binance.</div><div class="status" id="accumValidation">Forward validation will appear after analysis.</div></div><h2 class="section">Multi-horizon leadership radar</h2><div class="card"><table><thead><tr><th>Rank</th><th>Asset</th><th>7D vs BTC</th><th>14D vs BTC</th><th>30D vs BTC</th><th>Acceleration</th><th>90D return</th><th>6.0 score</th></tr></thead><tbody id="radar"><tr><td colspan="8">Run backtest to calculate multi-horizon leadership.</td></tr></tbody></table><div class="sub">Acceleration compares recent 14-day relative performance with the preceding 14 days. A high score is a research ranking, not a forecast.</div></div>
+<h2 class="section" id="prepump">PRE-PUMP BEHAVIOUR RADAR</h2>
+<div class="card"><div class="label">50-MINUTE FINGERPRINT MATCH · HISTORICAL + LIVE BINANCE MARKET DATA</div>
+<div class="status" id="prepumpStatus">Run market analysis to scan recent pre-pump behaviour.</div>
+<div class="table-wrap"><table><thead><tr><th>Rank</th><th>Asset</th><th>Pattern similarity</th><th>Volume acceleration</th><th>Compression</th><th>Higher lows</th><th>Resistance pressure</th><th>Historical examples</th><th>Assessment</th></tr></thead><tbody id="prepumpRows"><tr><td colspan="9">Waiting for scan.</td></tr></tbody></table></div>
+<div class="sub" id="prepumpNote">Similarity measures resemblance to historical pre-expansion fingerprints; it is not a pump probability. Historical event sample is limited to the most recent 1,000 five-minute candles per Binance spot market (about 3.5 days). No trade signal is generated.</div></div>
+<h2 class="section" id="divergence">ALTITUDE AI — MULTI-TIMEFRAME DIVERGENCE RADAR</h2>
+<div class="card"><div class="label">REGULAR BULLISH DIVERGENCE · RSI + MACD · BINANCE LIVE USDT SPOT MARKETS</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0"><button id="runDivergence">RUN ALL-TIMEFRAME DIVERGENCE SCAN</button><label style="font-size:12px;color:var(--muted)"><input type="checkbox" id="onlyBullish"> Show only coins with bullish divergence</label></div>
+<div class="status" id="divStatus">Not scanned yet. Scan discovered Binance USDT markets across 15 timeframes.</div>
+<div class="signal-grid"><div class="signal-box"><span class="label">FORMING</span><b id="divForming">—</b><span class="sub">Potential divergence · unconfirmed</span></div><div class="signal-box"><span class="label">EARLY WARNING</span><b id="divEarly">—</b><span class="sub">Confirmed lower-low divergence</span></div><div class="signal-box"><span class="label">MOMENTUM SHIFT</span><b id="divMomentum">—</b><span class="sub">RSI + MACD improving</span></div><div class="signal-box"><span class="label">REVERSAL DEVELOPING</span><b id="divReversal">—</b><span class="sub">Higher low + momentum + volume</span></div></div>
+<h3 class="section">EARLY DISCOVERIES · PRIORITIZED BY STAGE</h3><div class="table-wrap"><table style="min-width:950px"><thead><tr><th>Coin</th><th>TF</th><th>Stage</th><th>RSI</th><th>MACD</th><th>Momentum</th><th>Higher low</th><th>Volume</th><th>Price trend</th><th>vs SMA20</th></tr></thead><tbody id="divDiscoveryRows"><tr><td colspan="10">Waiting for scan.</td></tr></tbody></table></div>
+<h3 class="section">MULTI-TIMEFRAME DIVERGENCE MAP</h3><div class="table-wrap"><table style="min-width:900px"><thead id="divHead"><tr><th>Coin</th><th>1m</th><th>3m</th><th>5m</th><th>15m</th><th>30m</th><th>1h</th><th>2h</th><th>4h</th><th>6h</th><th>8h</th><th>12h</th><th>1D</th><th>3D</th><th>1W</th><th>1M</th><th>Signals</th></tr></thead><tbody id="divRows"><tr><td colspan="17">Waiting for scan.</td></tr></tbody></table></div>
+<div class="sub" id="divNote">FORMING is an unconfirmed candidate and may disappear. CONFIRMED signals use completed candles and right-confirmed swing lows. Moving averages are context only and never block discovery. Volume is a relative base-volume proxy, not verified dollar flow. Research only—not a trade signal.</div>
+</div>
+<h2 class="section">Asset data status</h2><div class="card"><table><thead><tr><th>Asset</th><th>Latest close</th><th>1D change</th><th>Data</th></tr></thead><tbody id="assets"><tr><td colspan="4">Run backtest to load assets.</td></tr></tbody></table></div>
+<div class="foot">Research prototype only. The basket is fixed to today's selected assets and does not account for delisted-coin survivorship, funding, slippage, taxes or all exchange restrictions. Historical results do not predict future returns. Not a trade signal or investment advice.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function checkHealth(){try{const r=await fetch('/api/health',{cache:'no-store'});const j=await r.json();$('health').textContent=j.status==='ok'?'BACKEND ONLINE':'BACKEND ISSUE';}catch(e){$('health').textContent='BACKEND OFFLINE';}}
+function pct(v){return (v>=0?'+':'')+(v*100).toFixed(2)+'%'}
+function showError(msg){$('status').textContent='Backtest failed: '+msg;$('run').disabled=false;$('run').textContent='RUN MARKET ANALYSIS';}
+function drawEquityCurve(points){
+ const canvas=$('equityChart'); if(!canvas||!points||!points.length)return;
+ const dpr=window.devicePixelRatio||1, w=Math.max(300,canvas.clientWidth), h=260;
+ canvas.width=w*dpr; canvas.height=h*dpr;
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const pad={l:48,r:12,t:16,b:30}, pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+ const vals=points.flatMap(p=>[p.strategy,p.benchmark]).filter(Number.isFinite);
+ let min=Math.min(0.5,...vals),max=Math.max(1.1,...vals);
+ if(max-min<0.1){max=min+0.1;}
+ const y=v=>pad.t+(max-v)/(max-min)*ph, x=i=>pad.l+i/(points.length-1||1)*pw;
+ ctx.font='11px system-ui';ctx.lineWidth=1;ctx.strokeStyle='#26364e';ctx.fillStyle='#91a2bb';
+ for(let k=0;k<=4;k++){const v=min+(max-min)*k/4, yy=y(v);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillText(v.toFixed(2)+'x',4,yy+4);}
+ function line(key,color){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.2;points.forEach((p,i)=>{const xx=x(i),yy=y(p[key]);if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);});ctx.stroke();}
+ line('strategy','#55d6e8');line('benchmark','#f4b860');
+ ctx.fillStyle='#55d6e8';ctx.fillText('Strategy',pad.l, h-7);
+ ctx.fillStyle='#f4b860';ctx.fillText('Buy & hold',pad.l+85,h-7);
+ ctx.fillStyle='#91a2bb';ctx.fillText(points[0].date,pad.l,h-18);
+ ctx.textAlign='right';ctx.fillText(points[points.length-1].date,w-pad.r,h-18);ctx.textAlign='left';
+}
+async function loadRelativeStrength(){
+ try{
+  $('rsBreadthState').textContent='Scanning up to 100 liquid Binance altcoins…';
+  const r=await fetch('/api/relative-strength',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+  const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
+  $('rsBreadth').textContent=j.relative_breadth.toFixed(1)+'%';
+  $('rsBreadth').className='value '+(j.relative_breadth>=50?'positive':j.relative_breadth<45?'negative':'');
+  $('rsBreadthState').textContent=j.signal+' · '+j.beating_btc+' of '+j.measured+' beating BTC';
+  $('rsBtcReturn').textContent=pct(j.btc_return_1y);$('rsBtcReturn').className='value '+(j.btc_return_1y>=0?'positive':'negative');
+  $('rsPositive').textContent=j.positive_breadth.toFixed(1)+'%';$('rsPositive').className='value '+(j.positive_breadth>=50?'positive':'negative');
+  $('rsCoverage').textContent=j.measured+'/100';$('rsUpdated').textContent='Updated '+j.updated+' · Binance daily candles';
+  $('rsLeaders').innerHTML=(j.leaders||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td class="'+(a.return_1y>=0?'positive':'negative')+'">'+pct(a.return_1y)+'</td><td class="'+(a.excess_vs_btc>=0?'positive':'negative')+'">'+pct(a.excess_vs_btc)+'</td></tr>').join('')||'<tr><td colspan="4">No leader data available.</td></tr>';
+  $('rsMethod').textContent=j.method+' '+(j.note||'');
+ }catch(e){$('rsBreadthState').textContent='Breadth scan unavailable: '+e.message;}
+}
+
+async function loadPrePumpRadar(){
+ $('prepumpStatus').textContent='Scanning Binance 5-minute history and current 50-minute fingerprints. This can take a little while…';
+ $('prepumpRows').innerHTML='<tr><td colspan="9">Scanning markets…</td></tr>';
+ try{
+  const r=await fetch('/api/prepump',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({limit:20})});
+  const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
+  $('prepumpRows').innerHTML=(j.matches||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td><b>'+a.similarity.toFixed(1)+'%</b></td><td>'+a.volume_ratio.toFixed(2)+'x</td><td>'+a.compression.toFixed(1)+'/100</td><td>'+a.higher_lows.toFixed(1)+'/100</td><td>'+a.resistance_pressure.toFixed(1)+'/100</td><td>'+a.examples+'</td><td>'+a.assessment+'</td></tr>').join('')||'<tr><td colspan="9">No qualifying fingerprints found.</td></tr>';
+  $('prepumpStatus').textContent='Scanned '+j.scanned+' markets · historical 40%+ 24h expansion events: '+j.events+' · current matches: '+j.matches.length+'. '+j.message;
+  $('prepumpNote').textContent=j.limitations;
+ }catch(e){$('prepumpStatus').textContent='Pre-pump scan unavailable: '+e.message;$('prepumpRows').innerHTML='<tr><td colspan="9">Scan failed. Main ALTITUDE analysis remains available.</td></tr>';}
+}
+function renderDivergence(j){
+ const tf=j.timeframes||[]; const rows=j.rows||[];
+ const counts=j.stage_counts||{};
+ $('divForming').textContent=counts.FORMING??0;$('divEarly').textContent=counts['EARLY WARNING']??0;$('divMomentum').textContent=counts['MOMENTUM SHIFT']??0;$('divReversal').textContent=counts['REVERSAL DEVELOPING']??0;
+ const discoveries=(j.discoveries||[]).filter(x=>!$('onlyBullish').checked||x.stage);
+ $('divDiscoveryRows').innerHTML=discoveries.slice(0,150).map(x=>{const cls=x.stage==='FORMING'?'forming':x.stage==='EARLY WARNING'?'early':x.stage==='MOMENTUM SHIFT'?'momentum':'reversal';return '<tr><td><b>'+x.symbol+'</b></td><td>'+x.timeframe+'</td><td><span class="stage '+cls+'">'+x.stage+'</span></td><td>'+(x.rsi?'YES':'—')+'</td><td>'+(x.macd?'YES':'—')+'</td><td>'+x.momentum+'</td><td>'+(x.higher_low?'YES':'—')+'</td><td>'+Number(x.volume_ratio||0).toFixed(2)+'x</td><td>'+x.price_trend+'</td><td>'+(x.below_sma20?'Below':'Above')+'</td></tr>';}).join('')||'<tr><td colspan="10">No early divergence candidates found in this scan.</td></tr>';
+ const filtered=rows.filter(a=>!$('onlyBullish').checked||a.count>0);
+ $('divRows').innerHTML=filtered.map(a=>'<tr><td><b>'+a.symbol+'</b></td>'+tf.map(t=>{const x=a.timeframes[t];let label=x&&x.signal?((x.rsi&&x.macd)?'RSI + MACD':x.rsi?'RSI':'MACD'):x&&x.forming?'FORMING':'—';return '<td class="'+(x&&x.signal?'positive':x&&x.forming?'negative':'')+'">'+label+'</td>';}).join('')+'<td><b class="'+(a.count?'positive':'')+'">'+a.count+'/'+tf.length+'</b></td></tr>').join('')||'<tr><td colspan="17">No matching coins for this filter.</td></tr>';
+ $('divStatus').textContent='Scan complete · '+j.scanned+' coins · '+tf.length+' timeframes · '+j.total_signals+' confirmed timeframe signals · '+(j.forming_signals||0)+' forming candidates · '+j.discoveries_count+' prioritized discoveries · updated '+j.updated+'.';
+ $('divNote').textContent=j.method+' '+(j.warnings&&j.warnings.length?'Warnings: '+j.warnings.slice(0,5).join(' | '):'');
+}
+$('runDivergence').addEventListener('click',async()=>{
+ const b=$('runDivergence');b.disabled=true;b.textContent='SCANNING…';$('divStatus').textContent='Fetching completed Binance candles and checking RSI/MACD swing-low divergence across all timeframes. This can take several minutes.';
+ try{const r=await fetch('/api/divergence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));window.divergenceResult=j;renderDivergence(j);}
+ catch(e){$('divStatus').textContent='Divergence scan failed: '+e.message;}
+ finally{b.disabled=false;b.textContent='REFRESH DIVERGENCE SCAN';}
+});
+$('onlyBullish').addEventListener('change',()=>{if(window.divergenceResult)renderDivergence(window.divergenceResult);});
+
+$('run').addEventListener('click',async()=>{
+ $('run').disabled=true;$('run').textContent='ANALYSING…';$('status').textContent='Downloading daily candles and calculating market factors. This may take a little while…';
+ try{
+  const r=await fetch('/api/backtest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days:+$('days').value,entry:+$('entry').value,exit:+$('exit').value})});
+  const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
+  $('score').textContent=j.current.score.toFixed(1)+'/100';$('regime').textContent=j.current.regime+' | '+j.rotation_stage;
+  $('ret').textContent=pct(j.metrics.strategy_return);$('ret').className='value '+(j.metrics.strategy_return>=0?'positive':'negative');
+  $('dd').textContent=pct(-j.metrics.max_drawdown);$('win').textContent=j.metrics.win_rate.toFixed(1)+'%';$('trades').textContent='Completed trades: '+j.metrics.trades;
+  $('summary').innerHTML='<tr><td>Benchmark return</td><td>'+pct(j.metrics.benchmark_return)+'</td></tr><tr><td>Market exposure</td><td>'+j.metrics.exposure.toFixed(1)+'%</td></tr><tr><td>Assets retrieved</td><td>'+j.assets.length+' / '+j.asset_count+'</td></tr><tr><td>Data window</td><td>'+j.start+' to '+j.end+'</td></tr>';
+  $('factors').innerHTML=j.current.factors.map(f=>'<div style="margin:10px 0"><div>'+f.name+' <b style="float:right">'+f.score.toFixed(1)+'/100</b></div><div class="bar"><i style="width:'+f.score+'%"></i></div></div>').join('');
+  $('assets').innerHTML=j.assets.map(a=>'<tr><td>'+a.symbol+'</td><td>$'+a.close.toLocaleString(undefined,{maximumFractionDigits:6})+'</td><td class="'+(a.change>=0?'positive':'negative')+'">'+pct(a.change)+'</td><td class="positive">OK</td></tr>').join('');
+  $('comparison').innerHTML=j.comparison.map(m=>'<tr><td>'+m.name+'</td><td>'+pct(m.strategy_return)+'</td><td>'+pct(-m.max_drawdown)+'</td><td>'+m.win_rate.toFixed(1)+'%</td><td>'+m.trades+'</td></tr>').join('');
+  $('oos').innerHTML=j.oos.map(m=>'<tr><td>'+m.name+'</td><td>'+pct(m.strategy_return)+'</td><td>'+pct(-m.max_drawdown)+'</td><td>'+m.win_rate.toFixed(1)+'%</td><td>'+m.trades+'</td></tr>').join('');$('oosNote').textContent=j.oos_note;
+  $('wfNote').textContent='Walk-forward: '+(j.walk_forward||[]).map(f=>f.model+' F'+f.fold+' '+pct(f.strategy_return)+' / DD '+pct(-f.max_drawdown)).join(' | ')+'. BTC regime: '+j.btc_regime+'. 30D relative breadth: '+j.relative_breadth.toFixed(1)+'%; 30D positive-return breadth: '+j.absolute_breadth.toFixed(1)+'%; 14D relative persistence: '+j.relative_persistence_14d.toFixed(1)+'%; rotation quality: '+j.rotation_quality.toFixed(1)+'/100.';
+  $('rotationState').textContent=j.rotation_state;
+  $('rotation').innerHTML=j.rotation.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td class="'+(a.return_30d>=0?'positive':'negative')+'">'+pct(a.return_30d)+'</td><td class="'+(a.outperformance_30d>=0?'positive':'negative')+'">'+pct(a.outperformance_30d)+'</td><td>'+a.rsi.toFixed(1)+'</td><td>'+a.trend+'</td></tr>').join('');
+  $('leaders').innerHTML=j.leaders.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td>'+a.stage+'</td><td>'+a.leadership_score.toFixed(1)+'</td><td class="'+(a.return_30d>=0?'positive':'negative')+'">'+pct(a.return_30d)+'</td><td class="'+(a.outperformance_30d>=0?'positive':'negative')+'">'+pct(a.outperformance_30d)+'</td><td>'+a.btc_dependency_label+' ('+a.btc_correlation.toFixed(2)+')</td></tr>').join('');
+  const lv=j.leader_validation;$('leaderValidation').textContent='Signal windows: '+lv.windows+' | Selected leader observations: '+lv.observations+' | Average next-30D leader return: '+pct(lv.leader_return)+' | Equal-weight alt basket: '+pct(lv.basket_return)+' | Average excess vs basket: '+pct(lv.excess_vs_basket)+' | Positive leader hit rate: '+lv.positive_hit_rate.toFixed(1)+'% | Average excess vs BTC: '+pct(lv.excess_vs_btc)+'. '+lv.note;
+  $('predictiveValidation').innerHTML=(j.predictive_validation||[]).map(v=>'<div style="padding:10px 0;border-bottom:1px solid #26364e"><b>Forward '+v.horizon+'D</b> · windows '+v.windows+'<br>6.0 leaders: '+pct(v.leader)+' · Alt basket: '+pct(v.basket)+' · Simple 30D momentum: '+pct(v.momentum_baseline)+' · BTC: '+pct(v.btc)+'<br>Excess vs basket: <b class="'+(v.excess_basket>=0?'positive':'negative')+'">'+pct(v.excess_basket)+'</b> · Excess vs simple baseline: <b class="'+(v.excess_baseline>=0?'positive':'negative')+'">'+pct(v.excess_baseline)+'</b> · Positive-window rate: '+v.positive_rate.toFixed(1)+'%</div>').join('')||'Insufficient history for forward validation.';
+  $('accumulation').innerHTML=(j.accumulation||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td><b>'+a.score.toFixed(1)+'</b></td><td>'+a.volume_ratio.toFixed(2)+'x</td><td>'+a.compression.toFixed(1)+'/100</td><td>'+a.higher_lows.toFixed(1)+'/100</td><td>'+a.relative_trend.toFixed(1)+'/100</td><td>'+a.assessment+'</td></tr>').join('');
+  $('accumValidation').textContent=(j.accumulation_validation||[]).map(v=>'Forward '+v.horizon+'D · '+v.windows+' non-overlap windows · selected '+pct(v.selected)+' · basket '+pct(v.basket)+' · excess '+pct(v.excess)+' · positive excess '+v.positive_rate.toFixed(1)+'% · 95% CI '+pct(v.ci_low)+' to '+pct(v.ci_high)).join(' | ')||'Insufficient history for accumulation forward validation.';
+  $('radar').innerHTML=(j.radar||[]).map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+a.symbol+'</td><td>'+pct(a.rel7)+'</td><td>'+pct(a.rel14)+'</td><td>'+pct(a.rel30)+'</td><td>'+pct(a.acceleration)+'</td><td>'+pct(a.return90)+'</td><td><b>'+a.score.toFixed(1)+'</b></td></tr>').join('');
+  drawEquityCurve(j.equity_curve);
+  loadPrePumpRadar();
+  loadRelativeStrength();
+  $('status').textContent='Backtest complete. '+j.assets.length+' of '+j.asset_count+' Binance-discovered assets retrieved. '+(j.universe_source||'')+'. Historical candles: Binance. Accumulation scores are price/volume proxies, not actual exchange flows or guaranteed predictions.'+(j.warnings&&j.warnings.length?' Warnings: '+j.warnings.slice(0,4).join(' | '):'');
+ }catch(e){showError(e.message);}
+});
+
+checkHealth();setInterval(checkHealth,30000);
 </script></body></html>"""
 
 
@@ -74,7 +222,6 @@ STABLE_BASES = {"USDT", "USDC", "BUSD", "DAI", "FDUSD", "TUSD", "USDE", "USDD", 
 LEVERAGED_MARKERS = ("2L", "2S", "3L", "3S", "5L", "5S", "UP", "DOWN", "BULL", "BEAR")
 BINANCE_MIN_TURNOVER_USD = 5_000_000.0
 BINANCE_MAX_ASSETS = 40
-EXCLUDED_NONCRYPTO_BASES = {"NVDAB", "GOOGLB", "MSTRB", "INTCB", "SOXSB", "SOXLB", "MUB"}
 BINANCE_CACHE = {"at": 0, "symbols": [], "turnover": {}, "error": None}
 
 def _binance_public_json(path, timeout=20):
@@ -101,7 +248,6 @@ def discover_binance_universe(force=False):
         base = str(item.get("baseAsset", "")).upper()
         if (item.get("status") == "TRADING" and item.get("quoteAsset") == "USDT"
             and item.get("isSpotTradingAllowed", True) and base and base not in STABLE_BASES
-            and base not in EXCLUDED_NONCRYPTO_BASES
             and not any(base.endswith(x) for x in LEVERAGED_MARKERS)):
             eligible.add(base)
     turnover = {}
@@ -910,7 +1056,6 @@ def discover_top100_altcoins():
         base = str(item.get("baseAsset", "")).upper()
         if (item.get("status") == "TRADING" and item.get("quoteAsset") == "USDT"
             and base and base != "BTC" and base not in STABLE_BASES
-            and base not in EXCLUDED_NONCRYPTO_BASES
             and not any(base.endswith(x) for x in LEVERAGED_MARKERS)):
             eligible.add(base)
     turnover = {}
@@ -984,165 +1129,146 @@ def build_relative_strength():
     return result
 
 
-# Multi-timeframe regular bullish divergence scanner. Uses completed candles only.
+# Multi-timeframe early-reversal divergence intelligence.
 def _rsi_series(closes, period=14):
     out=[None]*len(closes)
-    if len(closes)<=period: return out
-    gains=[]; losses=[]
+    if len(closes)<=period:return out
+    gains=[];losses=[]
     for i in range(1,len(closes)):
-        d=closes[i]-closes[i-1]; gains.append(max(d,0.0)); losses.append(max(-d,0.0))
+        d=closes[i]-closes[i-1];gains.append(max(d,0.0));losses.append(max(-d,0.0))
         if i>=period:
-            ag=sum(gains[i-period:i])/period; al=sum(losses[i-period:i])/period
-            out[i]=100.0 if al==0 and ag>0 else (50.0 if al==0 else 100.0-100.0/(1.0+ag/al))
+            ag=sum(gains[i-period:i])/period;al=sum(losses[i-period:i])/period
+            out[i]=100.0 if al==0 and ag>0 else (50.0 if al==0 else 100.0-(100.0/(1.0+ag/al)))
     return out
 
 def _macd_hist_series_fast(closes):
-    n=len(closes); out=[None]*n
+    n=len(closes);out=[None]*n
     if n<35:return out
     def ema(period):
-        a=2.0/(period+1); vals=[None]*n; v=sum(closes[:period])/period; vals[period-1]=v
-        for i in range(period,n): v=a*closes[i]+(1-a)*v; vals[i]=v
+        a=2.0/(period+1);vals=[None]*n;v=sum(closes[:period])/period;vals[period-1]=v
+        for i in range(period,n):v=a*closes[i]+(1-a)*v;vals[i]=v
         return vals
-    e12,e26=ema(12),ema(26); macd=[None]*n
-    for i in range(25,n): macd[i]=e12[i]-e26[i]
+    e12,e26=ema(12),ema(26);macd=[None]*n
+    for i in range(25,n):macd[i]=e12[i]-e26[i]
     valid=[macd[i] for i in range(n) if macd[i] is not None]
     if len(valid)<9:return out
-    sig=sum(valid[:9])/9; alpha=2/10; seen=0
+    sig=sum(valid[:9])/9;alpha=2/10;seen=0
     for i in range(n):
         if macd[i] is None:continue
         if seen>=9:sig=alpha*macd[i]+(1-alpha)*sig
-        out[i]=macd[i]-sig; seen+=1
+        out[i]=macd[i]-sig;seen+=1
     return out
 
-def _confirmed_lows(values, left=3, right=3):
+def _confirmed_lows(values,left=3,right=3):
     piv=[]
     for i in range(left,len(values)-right):
         v=values[i]
         if v is None:continue
         window=values[i-left:i+right+1]
-        if all(x is not None for x in window) and v==min(window) and sum(1 for x in window if x==v)==1:
-            piv.append(i)
+        if all(x is not None for x in window) and v==min(window) and sum(1 for x in window if x==v)==1:piv.append(i)
     return piv
 
-def _bull_divergence(closes, indicator, min_indicator_rise=0.0):
-    # Exclude the currently-forming candle; only right-confirmed pivots are considered.
-    if len(closes)<45:return None
-    lows=_confirmed_lows(closes)
-    if len(lows)<2:return None
-    a,b=lows[-2],lows[-1]
-    if b-a<5:return None
-    vals=[indicator[i] if i<len(indicator) else None for i in (a,b)]
-    if any(v is None for v in vals):return None
-    price_change=closes[b]/closes[a]-1.0
-    indicator_change=vals[1]-vals[0]
-    if price_change<=-0.001 and indicator_change>=min_indicator_rise:
+def _divergence_pair(lows,indicator,a,b,min_rise=0.0):
+    if b-a<5 or lows[a]<=0 or indicator[a] is None or indicator[b] is None:return None
+    price_change=lows[b]/lows[a]-1.0;indicator_change=indicator[b]-indicator[a]
+    if price_change<=-0.001 and indicator_change>=min_rise:
         return {"signal":True,"first_low":a,"second_low":b,"price_change_pct":price_change*100,
-                "indicator_first":vals[0],"indicator_second":vals[1],"indicator_change":indicator_change}
+                "indicator_first":indicator[a],"indicator_second":indicator[b],"indicator_change":indicator_change}
     return None
 
-def divergence_for_market(base, timeframe):
+def _forming_pair(lows,indicator,confirmed_pivots,min_rise=0.0):
+    # Candidate trough is deliberately provisional: it has fewer than 3 right-side candles.
+    if len(lows)<45 or not confirmed_pivots:return None
+    last=confirmed_pivots[-1];n=len(lows)
+    candidates=[i for i in range(max(last+5,n-5),n-1)]
+    if not candidates:return None
+    b=min(candidates,key=lambda i:lows[i]);a=last
+    if b-a<5 or lows[a]<=0 or indicator[a] is None or indicator[b] is None:return None
+    price_change=lows[b]/lows[a]-1.0;indicator_change=indicator[b]-indicator[a]
+    if price_change<=-0.001 and indicator_change>=min_rise:
+        return {"signal":True,"first_low":a,"second_low":b,"price_change_pct":price_change*100,
+                "indicator_first":indicator[a],"indicator_second":indicator[b],"indicator_change":indicator_change}
+    return None
+
+def divergence_for_market(base,timeframe):
     pair=base+"USDT"
     rows=_binance_public_json("/api/v3/klines?symbol="+pair+"&interval="+timeframe+"&limit=260",timeout=18)
     if not isinstance(rows,list) or len(rows)<50:raise RuntimeError("insufficient candles")
-    # Drop the last candle because it may still be open.
-    rows=rows[:-1]
-    closes=[float(x[4]) for x in rows]
-    volumes=[float(x[5]) for x in rows]
-    rsi_values=_rsi_series(closes)
-    macd_values=_macd_hist_series_fast(closes)
-    rsi_sig=_bull_divergence(closes,rsi_values,min_indicator_rise=2.0)
-    macd_sig=_bull_divergence(closes,macd_values,min_indicator_rise=0.0)
-    signal=bool(rsi_sig or macd_sig)
-    stage=None; higher_low=False; momentum_state="Not applicable"; volume_ratio=0.0; below_sma20=False; falling_price=False
-    if signal:
-        # A later confirmed price pivot above the divergence's second low is evidence
-        # of a developing higher-low structure; divergence itself remains preserved.
-        details=[x for x in (rsi_sig,macd_sig) if x]
-        second_low=max(x["second_low"] for x in details)
-        price_pivots=_confirmed_lows(closes)
-        later=[i for i in price_pivots if i>second_low]
-        higher_low=bool(later and closes[later[-1]]>closes[second_low])
-        idx=len(closes)-1
-        sma20=sum(closes[-20:])/20.0
-        below_sma20=closes[-1]<sma20
-        falling_price=closes[-1]<closes[-11] if len(closes)>=11 else False
-        rsi_improving=(rsi_values[idx] is not None and rsi_values[idx-3] is not None and rsi_values[idx]>rsi_values[idx-3])
-        macd_improving=(macd_values[idx] is not None and macd_values[idx-3] is not None and macd_values[idx]>macd_values[idx-3])
-        momentum_state="Improving" if (rsi_improving or macd_improving) else "Still weak"
-        prior=volumes[-25:-5]
-        recent=volumes[-5:]
-        volume_ratio=(sum(recent)/len(recent))/(sum(prior)/len(prior)) if prior and sum(prior)>0 else 0.0
-        # Three-stage classification: divergence alone is an early warning;
-        # improving oscillator momentum is a momentum shift; a confirmed higher
-        # low plus improving momentum and stronger participation is developing reversal.
-        if higher_low and momentum_state=="Improving" and volume_ratio>=1.10:
-            stage="REVERSAL DEVELOPING"
-        elif momentum_state=="Improving":
-            stage="MOMENTUM SHIFT"
-        else:
-            stage="EARLY WARNING"
-    return {"signal":signal,"rsi":bool(rsi_sig),"macd":bool(macd_sig),
+    rows=rows[:-1]  # Exclude the still-forming candle.
+    opens=[float(x[1]) for x in rows];highs=[float(x[2]) for x in rows];lows=[float(x[3]) for x in rows]
+    closes=[float(x[4]) for x in rows];volumes=[float(x[5]) for x in rows]
+    rsi_values=_rsi_series(closes);macd_values=_macd_hist_series_fast(closes)
+    pivots=_confirmed_lows(lows)
+    rsi_sig=macd_sig=rsi_form=macd_form=None
+    # If a later higher low has already formed, evaluate the preceding lower-low pair.
+    div_a,div_b=(pivots[-3],pivots[-2]) if len(pivots)>=3 and lows[pivots[-1]]>lows[pivots[-2]] else ((pivots[-2],pivots[-1]) if len(pivots)>=2 else (None,None))
+    if div_a is not None:
+        rsi_sig=_divergence_pair(lows,rsi_values,div_a,div_b,2.0)
+        macd_sig=_divergence_pair(lows,macd_values,div_a,div_b,0.0)
+    if not (rsi_sig or macd_sig):
+        rsi_form=_forming_pair(lows,rsi_values,pivots,2.0)
+        macd_form=_forming_pair(lows,macd_values,pivots,0.0)
+    confirmed=bool(rsi_sig or macd_sig);forming=bool(rsi_form or macd_form)
+    idx=len(closes)-1;sma20=sum(closes[-20:])/20.0
+    rsi_up=bool(rsi_values[idx] is not None and rsi_values[idx-3] is not None and rsi_values[idx]>rsi_values[idx-3])
+    macd_up=bool(macd_values[idx] is not None and macd_values[idx-3] is not None and macd_values[idx]>macd_values[idx-3])
+    momentum_count=int(rsi_up)+int(macd_up)
+    momentum="RSI + MACD improving" if momentum_count==2 else "RSI improving" if rsi_up else "MACD improving" if macd_up else "Not improving"
+    recent=_mean(volumes[-20:]);prior=_mean(volumes[-40:-20]);volume_ratio=recent/max(prior,1e-12)
+    later=[i for i in pivots if confirmed and i>div_b]
+    higher_low=bool(later and lows[later[-1]]>lows[div_b])
+    falling=closes[-1]<closes[-6] and closes[-1]<sma20
+    if confirmed:
+        stage="REVERSAL DEVELOPING" if higher_low and momentum_count==2 and volume_ratio>=1.10 else "MOMENTUM SHIFT" if momentum_count==2 else "EARLY WARNING"
+    elif forming:stage="FORMING"
+    else:stage=None
+    return {"signal":confirmed,"forming":forming,"rsi":bool(rsi_sig),"macd":bool(macd_sig),
+            "rsi_forming":bool(rsi_form),"macd_forming":bool(macd_form),"stage":stage,
             "rsi_detail":rsi_sig,"macd_detail":macd_sig,"candles":len(closes),
-            "stage":stage,"higher_low":higher_low,"momentum_state":momentum_state,
-            "volume_ratio":volume_ratio,"below_sma20":below_sma20,"falling_price":falling_price,
+            "momentum":momentum,"rsi_improving":rsi_up,"macd_improving":macd_up,
+            "higher_low":higher_low,"volume_ratio":volume_ratio,"price_trend":"Falling" if falling else ("Above SMA20" if closes[-1]>=sma20 else "Below SMA20"),
+            "below_sma20":closes[-1]<sma20,"last_close":closes[-1],
             "last_closed":datetime.fromtimestamp(int(rows[-1][0])/1000,timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
+
+def _mean(xs):return sum(xs)/len(xs) if xs else 0.0
 
 def build_divergence_scan(force=False):
     now=time.time()
     with DIVERGENCE_LOCK:
-        if not force and DIVERGENCE_CACHE["result"] and now-DIVERGENCE_CACHE["at"]<300:
-            return DIVERGENCE_CACHE["result"]
-    symbols,_,_=discover_binance_universe(force=False)
-    symbols=[x for x in symbols if x not in ("USDT",) and x not in EXCLUDED_NONCRYPTO_BASES]
+        if not force and DIVERGENCE_CACHE["result"] and now-DIVERGENCE_CACHE["at"]<300:return DIVERGENCE_CACHE["result"]
+    symbols,_,_=discover_binance_universe(force=False);symbols=[x for x in symbols if x not in ("USDT",)]
     from concurrent.futures import ThreadPoolExecutor,as_completed
-    results={s:{} for s in symbols}; warnings=[]; completed=0
-    # Moderate concurrency protects the public data endpoint while covering every timeframe.
+    results={s:{} for s in symbols};warnings=[];completed=0
     with ThreadPoolExecutor(max_workers=10) as pool:
         futures={pool.submit(divergence_for_market,s,t):(s,t) for s in symbols for t in DIVERGENCE_TIMEFRAMES}
         for future in as_completed(futures):
             sym,tf=futures[future]
-            try: results[sym][tf]=future.result(); completed+=1
+            try:results[sym][tf]=future.result();completed+=1
             except Exception as exc:
-                results[sym][tf]={"signal":False,"rsi":False,"macd":False,"error":str(exc)}
+                results[sym][tf]={"signal":False,"forming":False,"rsi":False,"macd":False,"error":str(exc)}
                 if len(warnings)<20:warnings.append(sym+" "+tf+": "+str(exc))
-    rows=[]
+    rows=[];discoveries=[];stage_counts={"FORMING":0,"EARLY WARNING":0,"MOMENTUM SHIFT":0,"REVERSAL DEVELOPING":0}
     for sym in symbols:
-        tfs=results[sym]; count=sum(1 for v in tfs.values() if v.get("signal"))
+        tfs=results[sym];count=sum(1 for v in tfs.values() if v.get("signal"))
         rows.append({"symbol":sym,"count":count,"timeframes":tfs})
-    # Confluence score (0-100): grouped timeframe evidence, not a probability.
-    # Each group contributes at most once; correlated micro-timeframes cannot inflate it.
-    group_weights = {"micro": 10, "intraday": 20, "swing": 30, "higher": 25, "macro": 15}
-    group_map = {
-        "micro": ["1m", "3m", "5m", "15m"],
-        "intraday": ["30m", "1h"],
-        "swing": ["2h", "4h"],
-        "higher": ["6h", "8h", "12h"],
-        "macro": ["1d", "3d", "1w", "1M"],
-    }
-    for row in rows:
-        tfdata=row["timeframes"]
-        score=0.0; groups=[]
-        for group, tfs in group_map.items():
-            active=[tfdata.get(tf,{}) for tf in tfs]
-            if any(x.get("signal") for x in active):
-                score += group_weights[group]; groups.append(group)
-        signals=[x for x in tfdata.values() if x.get("signal")]
-        if any(x.get("stage")=="MOMENTUM SHIFT" for x in signals): score += 10
-        if any(x.get("stage")=="REVERSAL DEVELOPING" for x in signals): score += 10
-        if any(x.get("volume_ratio",0)>=1.10 for x in signals): score += 5
-        if any(x.get("higher_low") for x in signals): score += 5
-        row["confluence_score"]=min(100,round(score,1))
-        row["confluence_groups"]=groups
-        row["momentum_shift_tfs"]=[tf for tf,x in tfdata.items() if x.get("stage")=="MOMENTUM SHIFT"]
-        row["reversal_tfs"]=[tf for tf,x in tfdata.items() if x.get("stage")=="REVERSAL DEVELOPING"]
-    rows.sort(key=lambda x:(x["confluence_score"],x["count"],x["symbol"]),reverse=True)
-    total=sum(x["count"] for x in rows)
-    result={"timeframes":DIVERGENCE_TIMEFRAMES,"rows":rows,"scanned":len(symbols),
-            "total_signals":total,"coins_with_signals":sum(1 for x in rows if x["count"]),
-            "completed_checks":completed,"updated":datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-            "method":"Three-stage regular bullish divergence classification: EARLY WARNING = confirmed RSI/MACD divergence even while price is falling; MOMENTUM SHIFT = divergence plus improving RSI or MACD histogram over three completed bars; REVERSAL DEVELOPING = a later confirmed higher price low plus improving momentum and recent volume at least 1.10x the preceding 20-bar average. SMA20 position and falling-price status are context only, not filters. Signals use completed candles and confirmed 3-left/3-right pivots; they are research classifications, not trade instructions.",
-            "score_note":"Confluence is a 0-100 evidence score, not a probability. Timeframes are grouped (micro, intraday, swing, higher, macro) to limit double-counting correlated signals. Momentum shift, reversal structure, volume >=1.10x and higher-low evidence add capped bonuses. Falling price does not erase an early warning.",
-            "warnings":warnings}
+        for tf,v in tfs.items():
+            if not (v.get("signal") or v.get("forming")):continue
+            stage=v.get("stage") or "FORMING";stage_counts[stage]=stage_counts.get(stage,0)+1
+            discoveries.append({"symbol":sym,"timeframe":tf,"stage":stage,"rsi":v.get("rsi") or v.get("rsi_forming"),
+                "macd":v.get("macd") or v.get("macd_forming"),"momentum":v.get("momentum","Not improving"),
+                "higher_low":v.get("higher_low",False),"volume_ratio":v.get("volume_ratio",0),
+                "price_trend":v.get("price_trend","Unknown"),"below_sma20":v.get("below_sma20",False),
+                "price_change_pct":((v.get("rsi_detail") or v.get("macd_detail") or {}).get("price_change_pct"))})
+    stage_order={"REVERSAL DEVELOPING":0,"MOMENTUM SHIFT":1,"EARLY WARNING":2,"FORMING":3}
+    discoveries.sort(key=lambda x:(stage_order.get(x["stage"],9),-(int(x["rsi"])+int(x["macd"])), -x["volume_ratio"],x["symbol"]))
+    total=sum(x["count"] for x in rows);forming_count=sum(1 for a in discoveries if a["stage"]=="FORMING")
+    result={"timeframes":DIVERGENCE_TIMEFRAMES,"rows":rows,"discoveries":discoveries,
+        "discoveries_count":len(discoveries),"stage_counts":stage_counts,"scanned":len(symbols),
+        "total_signals":total,"forming_signals":forming_count,
+        "coins_with_signals":sum(1 for x in rows if x["count"]),"completed_checks":completed,
+        "updated":datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "method":"FORMING = provisional trough with fewer than three right-side candles; it can disappear. CONFIRMED = lower price swing low with higher RSI low (+2 points) or higher MACD histogram low, using three-left/three-right pivots on completed candles. Momentum shift requires both RSI and MACD to improve over three bars. Reversal developing additionally requires a later confirmed higher price low and recent 20-bar volume at least 1.10x the prior 20-bar average. SMA20 is context only and never blocks discovery. Volume is base-volume activity proxy, not verified dollar flow.",
+        "warnings":warnings}
     with DIVERGENCE_LOCK:DIVERGENCE_CACHE.update({"at":now,"result":result})
     return result
 
@@ -1168,7 +1294,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         elif path == "/api/health":
-            self.send_json(200, {"service": APP_NAME + " backend", "status": "ok", "modules": ["ALTITUDE AI 7.3 Divergence Radar", "Binance USDT spot discovery", "15-timeframe RSI/MACD bullish divergence", "Three-stage reversal context", "Timeframe-grouped confluence score"]})
+            self.send_json(200, {"service": APP_NAME + " backend", "status": "ok", "modules": ["ALTITUDE AI 7.3", "One-year Relative Altcoin Strength breadth", "Binance USDT market discovery", "Early accumulation and capital rotation", "Pre-pump behaviour radar", "Multi-timeframe RSI/MACD bullish divergence radar"]})
         else:
             self.send_json(404, {"error": "Not found"})
 
