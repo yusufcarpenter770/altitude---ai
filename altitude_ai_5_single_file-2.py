@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ALTITUDE AI 7.3 — early divergence and candle-behaviour radar.
+"""ALTITUDE AI 7.4 — early sweep divergence and candle-behaviour radar.
 Scans Binance USDT spot markets for regular bullish RSI/MACD divergence.
 """
 import json
@@ -12,7 +12,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-APP_NAME = "ALTITUDE AI 7.3"
+APP_NAME = "ALTITUDE AI 7.4"
 DIVERGENCE_TIMEFRAMES = ["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d", "3d", "1w", "1M"]
 DIVERGENCE_CACHE = {"at": 0, "result": None}
 DIVERGENCE_LOCK = threading.Lock()
@@ -21,13 +21,12 @@ DATA_HOSTS = ["https://data-api.binance.vision", "https://api.binance.com"]
 CACHE_LOCK = threading.Lock()
 STABLE_BASES = {"USDT", "USDC", "BUSD", "DAI", "FDUSD", "TUSD", "USDE", "USDD", "EUR", "BRZ"}
 LEVERAGED_MARKERS = ("2L", "2S", "3L", "3S", "5L", "5S", "UP", "DOWN", "BULL", "BEAR")
-BINANCE_MIN_TURNOVER_USD = 5_000_000.0
-BINANCE_MAX_ASSETS = 40
+BINANCE_PAGE_SIZE = 20
 EXCLUDED_NONCRYPTO_BASES = {"NVDAB", "GOOGLB", "MSTRB", "INTCB", "SOXSB", "SOXLB", "MUB"}
 BINANCE_CACHE = {"at": 0, "symbols": [], "turnover": {}, "error": None}
 
 PAGE = r"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08111f"><title>ALTITUDE AI 7.3 — Divergence Radar</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08111f"><title>ALTITUDE AI 7.4 — Early Sweep Radar</title>
 <style>
 :root{color-scheme:dark;--bg:#07101d;--panel:#101d2e;--panel2:#14243a;--line:#263b55;--muted:#91a5bd;--text:#f1f6fc;--cyan:#63e1ed;--mint:#5be0ae;--gold:#f5c96b;--red:#ff8585;--shadow:0 16px 42px #0005}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#15365a 0,transparent 36%),radial-gradient(ellipse at 100% 10%,#123a3d 0,transparent 28%),var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh}
@@ -38,21 +37,21 @@ main{max-width:1380px;margin:auto;padding:26px 20px 60px}.top{display:flex;align
 @media(max-width:760px){main{padding:17px 11px 42px}.top{margin-bottom:16px}.logo{width:40px;height:40px}.brand{font-size:22px}.tag{font-size:9px;letter-spacing:.8px}.hero{padding:19px 16px;border-radius:17px}.hero-actions{align-items:stretch}.button{width:100%}.toggle{width:100%}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat-value{font-size:22px}.card{padding:13px 10px;border-radius:15px}.section-head{align-items:flex-start}.table-tools{width:100%}.search{width:100%}table{font-size:10px}td,th{padding:10px 8px}}
 @media(min-width:761px){.hero{padding:29px 30px}.table-wrap{max-height:660px}.stage-wrap{max-height:700px}}
 </style></head><body><main>
-<header class="top"><div class="brandline"><div class="logo">A</div><div><div class="brand">ALTITUDE <span>AI</span> 7.3</div><div class="tag">MULTI-TIMEFRAME DIVERGENCE · EARLY REVERSAL RESEARCH</div></div></div><div class="health"><i class="dot"></i><span id="health">CONNECTING…</span></div></header>
-<section class="hero"><div class="eyebrow">MARKET RESEARCH / LIVE RADAR</div><h1>Spot the shift before the move.</h1><p>Track early bullish divergence, candle exhaustion behaviour, RSI and MACD across 15 timeframes. Treat every result as research evidence—not an automatic trade signal.</p><div class="hero-actions"><button class="button" id="runDivergence">↻ &nbsp; RUN DIVERGENCE SCAN</button><label class="toggle"><input type="checkbox" id="onlyBullish" checked> Show only coins with bullish divergence</label></div><div class="status" id="divStatus">Ready when you are. Run a scan to check confirmed bullish divergence across 15 timeframes.</div></section>
+<header class="top"><div class="brandline"><div class="logo">A</div><div><div class="brand">ALTITUDE <span>AI</span> 7.4</div><div class="tag">MULTI-TIMEFRAME DIVERGENCE · EARLY REVERSAL RESEARCH</div></div></div><div class="health"><i class="dot"></i><span id="health">CONNECTING…</span></div></header>
+<section class="hero"><div class="eyebrow">MARKET RESEARCH / LIVE RADAR</div><h1>Spot the shift before the move.</h1><p>Track early bullish divergence and dual-line MACD confirmation within 3–4 candles after a liquidity sweep, across 15 timeframes. Treat every result as research evidence—not an automatic trade signal.</p><div class="hero-actions"><button class="button" id="runDivergence">↻ &nbsp; RUN DIVERGENCE SCAN</button><label class="toggle"><input type="checkbox" id="onlyBullish" checked> Show only coins with bullish divergence</label></div><div class="status" id="divStatus">Ready when you are. Run a scan to check confirmed bullish divergence across 15 timeframes.</div></section>
 <section class="stats"><div class="stat"><div class="stat-label">Markets scanned</div><div class="stat-value" id="statMarkets">—</div><div class="stat-hint">Binance USDT spot</div></div><div class="stat"><div class="stat-label">Bullish signals</div><div class="stat-value" id="statSignals">—</div><div class="stat-hint">Across all timeframes</div></div><div class="stat"><div class="stat-label">Coins with signals</div><div class="stat-value" id="statCoins">—</div><div class="stat-hint">At least one confirmed signal</div></div><div class="stat"><div class="stat-label">Timeframes</div><div class="stat-value" id="statTF">15</div><div class="stat-hint">From 1 minute to 1 month</div></div></section>
-<section class="card"><div class="section-head"><div><h2 class="title">Divergence overview</h2><div class="desc">Cells show confirmed or forming RSI/MACD bullish divergence.</div></div><div class="table-tools"><input class="search" id="coinSearch" type="search" placeholder="Find a coin…" aria-label="Find a coin"></div></div><div class="table-wrap"><table><thead><tr><th>Coin</th><th>1m</th><th>3m</th><th>5m</th><th>15m</th><th>30m</th><th>1h</th><th>2h</th><th>4h</th><th>6h</th><th>8h</th><th>12h</th><th>1D</th><th>3D</th><th>1W</th><th>1M</th><th>TFs</th><th>Confluence</th></tr></thead><tbody id="divRows"><tr><td class="empty" colspan="18">Your scan results will appear here.</td></tr></tbody></table></div><div class="legend"><span><b>RSI</b> · Relative strength divergence</span><span><b>MACD</b> · Momentum divergence</span><span>— · No confirmed signal</span></div><div class="desc" id="divNote" style="margin-top:13px">Regular bullish divergence: price makes a lower swing low while RSI or MACD histogram makes a higher low. Candle behaviour tracks lower-wick rejection, bearish candle frequency, range compression and volume shifts. Forming signals are provisional.</div></section>
+<section class="card"><div class="section-head"><div><h2 class="title">Divergence overview</h2><div class="desc">Cells show confirmed or forming RSI/MACD bullish divergence.</div></div><div class="table-tools"><input class="search" id="coinSearch" type="search" placeholder="Find a coin…" aria-label="Find a coin"></div></div><div class="table-wrap"><table><thead><tr><th>Coin</th><th>1m</th><th>3m</th><th>5m</th><th>15m</th><th>30m</th><th>1h</th><th>2h</th><th>4h</th><th>6h</th><th>8h</th><th>12h</th><th>1D</th><th>3D</th><th>1W</th><th>1M</th><th>TFs</th><th>Confluence</th></tr></thead><tbody id="divRows"><tr><td class="empty" colspan="18">Your scan results will appear here.</td></tr></tbody></table></div><div class="table-tools" style="justify-content:space-between;margin-top:12px"><button class="button" id="prevPage" disabled>← PREVIOUS 20</button><strong id="pageInfo" class="desc">Market page —</strong><button class="button" id="nextPage" disabled>NEXT 20 →</button></div><div class="legend"><span><b>RSI</b> · Relative strength divergence</span><span><b>MACD</b> · Momentum divergence</span><span>— · No confirmed signal</span></div><div class="desc" id="divNote" style="margin-top:13px">Regular bullish divergence: price makes a lower swing low while RSI or MACD histogram makes a higher low. Candle behaviour tracks lower-wick rejection, bearish candle frequency, range compression and volume shifts. Forming signals are provisional.</div></section>
 <section class="card"><div class="section-head"><div><h2 class="title">Liquidity sweep + dual-line MACD divergence</h2><div class="desc">Price sweeps beneath a prior swing low and reclaims it, while both DIF and DEA hold higher lows.</div></div></div><div class="table-wrap"><table style="min-width:780px"><thead><tr><th>Coin</th><th>Timeframe</th><th>Prior low</th><th>Sweep low</th><th>Sweep %</th><th>DIF higher low</th><th>DEA higher low</th><th>Sweep candle</th></tr></thead><tbody id="dualMacdRows"><tr><td class="empty" colspan="8">Run a scan to find this exact pattern.</td></tr></tbody></table></div><div class="desc" style="margin-top:10px">This is a distinct high-priority research pattern. It requires a completed candle to wick below and close back above the prior confirmed low, plus higher DIF and DEA troughs. It is not a guarantee of reversal.</div></section>
 <section class="card"><div class="section-head"><div><h2 class="title">Divergence stage classification</h2><div class="desc">See whether momentum is improving and whether price structure has started to confirm.</div></div></div><div class="table-wrap stage-wrap"><table style="min-width:850px"><thead><tr><th>Coin</th><th>Timeframe</th><th>Stage</th><th>Momentum</th><th>Higher low</th><th>Volume ratio</th><th>Price trend</th><th>Price vs SMA20</th><th>Candle behaviour</th></tr></thead><tbody id="divStages"><tr><td class="empty" colspan="9">Run a scan to classify divergence signals.</td></tr></tbody></table></div><div class="legend"><span><b>FORMING</b> · Provisional trough</span><span><b>EARLY WARNING</b> · Divergence detected</span><span><b>MOMENTUM SHIFT</b> · Momentum improving</span><span><b>REVERSAL DEVELOPING</b> · Structure and volume confirm</span></div></section>
 <div class="foot">Research tool only. Confluence is an evidence score, not a reversal probability or trade instruction. Timeframe groups limit double-counting of correlated signals. Data: Binance USDT spot. Verify contract availability and liquidity before trading.</div>
 </main><script>
-const $=id=>document.getElementById(id);async function health(){try{let r=await fetch('/api/health',{cache:'no-store'}),j=await r.json();$('health').textContent=j.status==='ok'?'BACKEND ONLINE':'BACKEND ISSUE'}catch(e){$('health').textContent='BACKEND OFFLINE'}}
-function render(j){let tfs=j.timeframes||[],query=($('coinSearch').value||'').trim().toUpperCase(),rows=(j.rows||[]).filter(a=>(!$('onlyBullish').checked||a.count>0||Object.values(a.timeframes||{}).some(x=>x&&x.forming))&&(!query||a.symbol.toUpperCase().includes(query)));$('statMarkets').textContent=j.scanned??'—';$('statSignals').textContent=(j.total_signals??0)+' / '+(j.forming_signals??0)+' forming';$('statCoins').textContent=j.coins_with_signals??'—';$('statTF').textContent=tfs.length||15;$('divRows').innerHTML=rows.map(a=>'<tr><td><b>'+a.symbol+'</b></td>'+tfs.map(t=>{let x=a.timeframes[t],v=x&&(x.signal||x.forming)?(x.forming&&!x.signal?'FORMING':(x.liquidity_sweep_macd?'SWEEP + DIF/DEA':((x.rsi&&x.macd)?'RSI + MACD':x.rsi?'RSI':'MACD'))):'—';return '<td class="'+(x&&(x.signal||x.forming)?'positive':'muted-cell')+'">'+v+'</td>'}).join('')+'<td>'+a.count+'/'+tfs.length+'</td><td class="score">'+a.confluence_score+'/100</td></tr>').join('')||'<tr><td class="empty" colspan="18">No coins match this view.</td></tr>';
+const $=id=>document.getElementById(id);let currentPage=1;async function health(){try{let r=await fetch('/api/health',{cache:'no-store'}),j=await r.json();$('health').textContent=j.status==='ok'?'BACKEND ONLINE':'BACKEND ISSUE'}catch(e){$('health').textContent='BACKEND OFFLINE'}}
+function render(j){let tfs=j.timeframes||[],query=($('coinSearch').value||'').trim().toUpperCase(),rows=(j.rows||[]).filter(a=>(!$('onlyBullish').checked||a.count>0||Object.values(a.timeframes||{}).some(x=>x&&x.forming))&&(!query||a.symbol.toUpperCase().includes(query)));$('statMarkets').textContent=(j.market_range_start||0)+'–'+(j.market_range_end||0)+' / '+(j.total_markets||j.scanned||'—');$('pageInfo').textContent='Page '+j.page+' of '+j.total_pages+' · markets '+j.market_range_start+'–'+j.market_range_end+' / '+j.total_markets;$('prevPage').disabled=j.page<=1;$('nextPage').disabled=j.page>=j.total_pages;$('statSignals').textContent=(j.total_signals??0)+' / '+(j.forming_signals??0)+' forming';$('statCoins').textContent=j.coins_with_signals??'—';$('statTF').textContent=tfs.length||15;$('divRows').innerHTML=rows.map(a=>'<tr><td><b>'+a.symbol+'</b></td>'+tfs.map(t=>{let x=a.timeframes[t],v=x&&(x.signal||x.forming)?(x.forming&&!x.signal?'FORMING':(x.liquidity_sweep_macd?'SWEEP + DIF/DEA':((x.rsi&&x.macd)?'RSI + MACD':x.rsi?'RSI':'MACD'))):'—';return '<td class="'+(x&&(x.signal||x.forming)?'positive':'muted-cell')+'">'+v+'</td>'}).join('')+'<td>'+a.count+'/'+tfs.length+'</td><td class="score">'+a.confluence_score+'/100</td></tr>').join('')||'<tr><td class="empty" colspan="18">No coins match this view.</td></tr>';
 let dual=[];for(let a of rows)for(let t of tfs){let x=a.timeframes[t];if(x&&x.liquidity_sweep_macd&&x.sweep_detail){let d=x.sweep_detail;dual.push('<tr><td><b>'+a.symbol+'</b></td><td>'+t+'</td><td>'+Number(d.prior_low).toPrecision(7)+'</td><td>'+Number(d.sweep_low).toPrecision(7)+'</td><td class="positive">'+Number(d.sweep_pct).toFixed(2)+'%</td><td class="positive">'+Number(d.dif_higher_pct).toFixed(1)+'%</td><td class="positive">'+Number(d.dea_higher_pct).toFixed(1)+'%</td><td>'+x.last_closed+'</td></tr>')}}$('dualMacdRows').innerHTML=dual.join('')||'<tr><td class="empty" colspan="8">No confirmed dual-line liquidity sweeps found in this scan.</td></tr>';
 let stages=[];for(let a of rows)for(let t of tfs){let x=a.timeframes[t];if(x&&(x.signal||x.forming)){let cb=x.candle_behavior||{};stages.push('<tr><td><b>'+a.symbol+'</b></td><td>'+t+'</td><td class="stage">'+(x.stage||'FORMING')+'</td><td>'+(x.momentum||'Not improving')+'</td><td>'+(x.higher_low?'Yes':'Not confirmed')+'</td><td>'+Number(x.volume_ratio||0).toFixed(2)+'x</td><td>'+(x.price_trend||'Unknown')+'</td><td>'+(x.below_sma20?'Below':'Above')+'</td><td>'+(cb.label||'—')+' · sell '+(cb.selling_pressure||'—')+'</td></tr>')}};$('divStages').innerHTML=stages.join('')||'<tr><td class="empty" colspan="9">No divergence stages match this view.</td></tr>';
-$('divStatus').textContent='Scan complete · '+j.scanned+' crypto markets · '+tfs.length+' timeframes · '+j.total_signals+' confirmed bullish timeframe signals + '+(j.forming_signals||0)+' forming · '+j.coins_with_signals+' coins with signals · updated '+j.updated+'.';$('divNote').textContent=j.method+' '+j.score_note+(j.warnings&&j.warnings.length?' Warnings: '+j.warnings.slice(0,5).join(' | '):'')}
-$('runDivergence').onclick=async()=>{let b=$('runDivergence');b.disabled=true;b.textContent='SCANNING…';$('divStatus').textContent='Checking completed Binance candles across all 15 timeframes. This can take several minutes.';try{let r=await fetch('/api/divergence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh:true})}),j=await r.json();if(!r.ok||j.error)throw Error(j.error||r.status);window.divergenceResult=j;render(j)}catch(e){$('divStatus').textContent='Scan failed: '+e.message}finally{b.disabled=false;b.textContent='↻  RUN DIVERGENCE SCAN'}};
-function rerender(){if(window.divergenceResult)render(window.divergenceResult)}$('onlyBullish').onchange=rerender;$('coinSearch').oninput=rerender;health();setInterval(health,30000);
+$('divStatus').textContent='Scan complete · page '+j.page+' of '+j.total_pages+' · '+j.scanned+' markets on this page · '+tfs.length+' timeframes · '+j.total_signals+' confirmed bullish timeframe signals + '+(j.forming_signals||0)+' forming · '+j.coins_with_signals+' coins with signals · updated '+j.updated+'.';$('divNote').textContent=j.method+' '+j.score_note+(j.warnings&&j.warnings.length?' Warnings: '+j.warnings.slice(0,5).join(' | '):'')}
+$('runDivergence').onclick=async()=>{let b=$('runDivergence');b.disabled=true;b.textContent='SCANNING…';$('divStatus').textContent='Checking completed Binance candles across all 15 timeframes. This can take several minutes.';try{let r=await fetch('/api/divergence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh:true,page:currentPage})}),j=await r.json();if(!r.ok||j.error)throw Error(j.error||r.status);window.divergenceResult=j;render(j)}catch(e){$('divStatus').textContent='Scan failed: '+e.message}finally{b.disabled=false;b.textContent='↻  RUN DIVERGENCE SCAN'}};
+$('prevPage').onclick=()=>{if(currentPage>1){currentPage--;runPage()}};$('nextPage').onclick=()=>{currentPage++;runPage()};async function runPage(){let b=$('runDivergence');b.disabled=true;b.textContent='SCANNING PAGE '+currentPage+'…';$('divStatus').textContent='Scanning market page '+currentPage+' across 15 timeframes.';try{let r=await fetch('/api/divergence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh:true,page:currentPage})}),j=await r.json();if(!r.ok||j.error)throw Error(j.error||r.status);window.divergenceResult=j;render(j)}catch(e){$('divStatus').textContent='Scan failed: '+e.message}finally{b.disabled=false;b.textContent='↻  RUN DIVERGENCE SCAN'}}function rerender(){if(window.divergenceResult)render(window.divergenceResult)}$('onlyBullish').onchange=rerender;$('coinSearch').oninput=rerender;health();setInterval(health,30000);
 </script></body></html>"""
 
 def fetch_json(url, timeout=25):
@@ -64,8 +63,7 @@ def fetch_json(url, timeout=25):
 
 STABLE_BASES = {"USDT", "USDC", "BUSD", "DAI", "FDUSD", "TUSD", "USDE", "USDD", "EUR", "BRZ"}
 LEVERAGED_MARKERS = ("2L", "2S", "3L", "3S", "5L", "5S", "UP", "DOWN", "BULL", "BEAR")
-BINANCE_MIN_TURNOVER_USD = 5_000_000.0
-BINANCE_MAX_ASSETS = 40
+BINANCE_PAGE_SIZE = 20
 EXCLUDED_NONCRYPTO_BASES = {"NVDAB", "GOOGLB", "MSTRB", "INTCB", "SOXSB", "SOXLB", "MUB"}
 BINANCE_CACHE = {"at": 0, "symbols": [], "turnover": {}, "error": None}
 
@@ -104,10 +102,10 @@ def discover_binance_universe(force=False):
             if base in eligible:
                 try: value = float(item.get("quoteVolume", 0) or 0)
                 except (TypeError, ValueError): value = 0.0
-                if value >= BINANCE_MIN_TURNOVER_USD:
+                if value > 0:
                     turnover[base] = value
-    ranked = sorted(turnover, key=turnover.get, reverse=True)[:BINANCE_MAX_ASSETS]
-    symbols = list(dict.fromkeys(["BTC", "ETH"] + ranked))[:BINANCE_MAX_ASSETS]
+    ranked = sorted(turnover, key=turnover.get, reverse=True)
+    symbols = list(dict.fromkeys(ranked))
     with CACHE_LOCK:
         BINANCE_CACHE.update({"at": now, "symbols": symbols, "turnover": turnover, "error": None})
     return symbols, turnover, None
@@ -144,38 +142,45 @@ def _macd_components_fast(closes):
     return dif,dea,hist
 
 def _liquidity_sweep_dual_macd(lows, highs, closes, dif, dea, pivots):
-    """Find a downside sweep of a prior confirmed low with BOTH DIF and DEA higher lows.
-
-    The sweep candle must close back above the prior swing-low level. Indicator troughs
-    are compared in small windows around the two price events to tolerate slight timing offsets.
-    Only completed candles are supplied by the caller.
+    """Detect a reclaimed liquidity sweep followed by dual DIF/DEA higher lows
+    within exactly 3 or 4 subsequent completed candles.
     """
     n=len(closes)
-    if n<45 or not pivots:return None
-    # Search recent completed candles for the latest sweep; prior low must be a distinct,
-    # older confirmed swing low, not a nearby candle in the same local trough.
-    start=max(5,n-9)
-    for sweep_idx in range(n-1,start-1,-1):
+    if n<50 or not pivots:return None
+    # A valid candidate must have 3-4 fully closed candles after the sweep.
+    for sweep_idx in range(n-4, max(4,n-12)-1, -1):
         prior_candidates=[p for p in pivots if p<=sweep_idx-5]
         if not prior_candidates: continue
-        prior_idx=prior_candidates[-1]; level=lows[prior_idx]
+        prior_idx=prior_candidates[-1]
+        level=lows[prior_idx]
         if not (lows[sweep_idx] < level and closes[sweep_idx] > level): continue
-        def trough(series, center):
-            a=max(0,center-2); b=min(n,center+3)
-            vals=[(i,series[i]) for i in range(a,b) if series[i] is not None]
-            return min(vals,key=lambda z:z[1]) if vals else (None,None)
-        d1=trough(dif,prior_idx); d2=trough(dif,sweep_idx)
-        e1=trough(dea,prior_idx); e2=trough(dea,sweep_idx)
-        if None in (d1[1],d2[1],e1[1],e2[1]): continue
-        # Require meaningful price sweep (at least 0.05%) and higher lows on both MACD lines.
+        post3=range(sweep_idx+1, min(sweep_idx+4,n))
+        post4=range(sweep_idx+1, min(sweep_idx+5,n))
+        def valid_window(indices):
+            dv=[(i,dif[i]) for i in indices if dif[i] is not None]
+            ev=[(i,dea[i]) for i in indices if dea[i] is not None]
+            if not dv or not ev:return None
+            d=min(dv,key=lambda z:z[1]);e=min(ev,key=lambda z:z[1])
+            # Compare post-sweep troughs against the MACD trough around the prior swing low.
+            a=max(0,prior_idx-2);b=min(n,prior_idx+3)
+            pd=[v for v in dif[a:b] if v is not None];pe=[v for v in dea[a:b] if v is not None]
+            if not pd or not pe:return None
+            return (d,e,min(pd),min(pe))
+        chosen=None;bars=None
+        for count,window in ((3,post3),(4,post4)):
+            vals=valid_window(window)
+            if vals and vals[0][1]>vals[2] and vals[1][1]>vals[3]:
+                chosen=vals;bars=count;break
+        if not chosen:continue
+        d,e,pd,pe=chosen
         sweep_pct=(level-lows[sweep_idx])/level*100.0
-        if sweep_pct < 0.05 or not (d2[1]>d1[1] and e2[1]>e1[1]): continue
+        if sweep_pct<0.05:continue
         return {"signal":True,"prior_low_index":prior_idx,"sweep_index":sweep_idx,
             "prior_low":level,"sweep_low":lows[sweep_idx],"sweep_close":closes[sweep_idx],
-            "sweep_pct":sweep_pct,"dif_prior":d1[1],"dif_sweep":d2[1],
-            "dea_prior":e1[1],"dea_sweep":e2[1],
-            "dif_higher_pct":((d2[1]-d1[1])/max(abs(d1[1]),1e-12))*100.0,
-            "dea_higher_pct":((e2[1]-e1[1])/max(abs(e1[1]),1e-12))*100.0}
+            "sweep_pct":sweep_pct,"dif_prior":pd,"dif_sweep":d[1],"dea_prior":pe,"dea_sweep":e[1],
+            "dif_higher_pct":((d[1]-pd)/max(abs(pd),1e-12))*100.0,
+            "dea_higher_pct":((e[1]-pe)/max(abs(pe),1e-12))*100.0,
+            "bars_after_sweep":bars,"divergence_time_index":max(d[0],e[0])}
     return None
 
 def _macd_hist_series_fast(closes):
@@ -305,11 +310,14 @@ def divergence_for_market(base,timeframe):
 
 def _mean(xs):return sum(xs)/len(xs) if xs else 0.0
 
-def build_divergence_scan(force=False):
-    now=time.time()
+def build_divergence_scan(force=False, page=1):
+    now=time.time(); page=max(1,int(page));
     with DIVERGENCE_LOCK:
-        if not force and DIVERGENCE_CACHE["result"] and now-DIVERGENCE_CACHE["at"]<300:return DIVERGENCE_CACHE["result"]
-    symbols,_,_=discover_binance_universe(force=False);symbols=[x for x in symbols if x not in ("USDT",)]
+        cached=DIVERGENCE_CACHE.get("pages",{}).get(str(page))
+        if not force and cached and now-cached["at"]<300:return cached["result"]
+    universe,turnover,_=discover_binance_universe(force=False)
+    total_markets=len(universe); total_pages=max(1,(total_markets+BINANCE_PAGE_SIZE-1)//BINANCE_PAGE_SIZE)
+    page=min(page,total_pages); symbols=universe[(page-1)*BINANCE_PAGE_SIZE:page*BINANCE_PAGE_SIZE]
     from concurrent.futures import ThreadPoolExecutor,as_completed
     results={s:{} for s in symbols};warnings=[];completed=0
     with ThreadPoolExecutor(max_workers=10) as pool:
@@ -348,15 +356,18 @@ def build_divergence_scan(force=False):
     rows.sort(key=lambda x:(x["confluence_score"],x["count"],x["symbol"]),reverse=True)
     total=sum(x["count"] for x in rows);forming_count=sum(1 for a in discoveries if a["stage"]=="FORMING")
     result={"timeframes":DIVERGENCE_TIMEFRAMES,"rows":rows,"discoveries":discoveries,
+        "page":page,"page_size":BINANCE_PAGE_SIZE,"total_markets":total_markets,"total_pages":total_pages,
+        "market_range_start":((page-1)*BINANCE_PAGE_SIZE+1 if symbols else 0),"market_range_end":((page-1)*BINANCE_PAGE_SIZE+len(symbols)),
         "discoveries_count":len(discoveries),"stage_counts":stage_counts,"scanned":len(symbols),
         "total_signals":total,"forming_signals":forming_count,
         "dual_macd_sweep_count":sum(1 for x in discoveries if x.get("liquidity_sweep_macd")),
         "dual_macd_sweep_coins":sorted(set(x["symbol"] for x in discoveries if x.get("liquidity_sweep_macd"))),
         "coins_with_signals":sum(1 for x in rows if x["count"]),"completed_checks":completed,
         "updated":datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "method":"SPECIAL SIGNAL: LIQUIDITY SWEEP + DUAL MACD = price wicks below a prior confirmed swing low and closes back above it, while both DIF and DEA form higher troughs in nearby windows. This is reported separately and does not require price to reclaim moving averages. FORMING = provisional trough with fewer than three right-side candles; it can disappear. CONFIRMED = lower price swing low with higher RSI low (+2 points) or higher MACD histogram low, using three-left/three-right pivots on completed candles. Momentum shift requires both RSI and MACD to improve over three bars. Reversal developing additionally requires a later confirmed higher price low and recent 20-bar volume at least 1.10x the prior 20-bar average. SMA20 is context only and never blocks discovery. Volume is base-volume activity proxy, not verified dollar flow.",
+        "method":"SPECIAL SIGNAL: LIQUIDITY SWEEP + DUAL MACD = price wicks below a prior confirmed swing low and closes back above it, then both DIF and DEA form higher troughs within 3 or 4 subsequent completed candles. This is reported separately and does not require price to reclaim moving averages. FORMING = provisional trough with fewer than three right-side candles; it can disappear. CONFIRMED = lower price swing low with higher RSI low (+2 points) or higher MACD histogram low, using three-left/three-right pivots on completed candles. Momentum shift requires both RSI and MACD to improve over three bars. Reversal developing additionally requires a later confirmed higher price low and recent 20-bar volume at least 1.10x the prior 20-bar average. SMA20 is context only and never blocks discovery. Volume is base-volume activity proxy, not verified dollar flow.",
         "score_note":"Confluence is a grouped evidence score, not a reversal probability. Grouping limits correlated timeframe double-counting. Candle behaviour is descriptive context, not a required filter.","warnings":warnings}
-    with DIVERGENCE_LOCK:DIVERGENCE_CACHE.update({"at":now,"result":result})
+    with DIVERGENCE_LOCK:
+        DIVERGENCE_CACHE.setdefault("pages",{})[str(page)]={"at":now,"result":result}
     return result
 
 
@@ -384,7 +395,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         elif path == "/api/health":
-            self.send_json(200, {"service": APP_NAME + " divergence backend", "status": "ok", "modules": ["Binance USDT spot discovery", "15-timeframe regular bullish divergence", "RSI, MACD DIF/DEA and histogram", "liquidity sweep + dual-line MACD divergence", "confirmed pivots", "divergence stage classification", "confluence score"]})
+            self.send_json(200, {"service": APP_NAME + " divergence backend", "status": "ok", "modules": ["Full Binance USDT spot universe with 20-market pages", "3–4 candle post-sweep dual MACD divergence", "15-timeframe regular bullish divergence", "RSI, MACD DIF/DEA and histogram", "liquidity sweep + dual-line MACD divergence", "confirmed pivots", "divergence stage classification", "confluence score"]})
         else:
             self.send_json(404, {"error": "Not found"})
 
@@ -398,7 +409,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Request too large")
             body = self.rfile.read(length) if length else b"{}"
             options = json.loads(body.decode("utf-8"))
-            self.send_json(200, build_divergence_scan(force=bool(options.get("refresh", False))))
+            self.send_json(200, build_divergence_scan(force=bool(options.get("refresh", False)), page=int(options.get("page",1))))
         except Exception as exc:
             self.send_json(503, {"error": str(exc)})
 
